@@ -55,3 +55,13 @@ O código-fonte deste projeto é disponibilizado sob a **Mozilla Public License 
 Open [Pilas 3D Forge in ChatGPT](https://chatgpt.com/plugins/plugins_6b285f42540481919de9a21cf6c2bbd7) (access depends on the plugin's ChatGPT permissions). The repository includes the agent workflow, an experimental browser QA console, and project documentation. The console is not automatically embedded in ChatGPT and is not a hosted geometry backend.
 
 Project source is licensed under **MPL-2.0**. Third-party libraries and model weights retain their own licenses. Project credit: **José Pilas**.
+
+
+## Support and policies
+
+- [Support](SUPPORT.md) — report issues and request help.
+- [Privacy Policy](PRIVACY.md) — data flows and frontend-only architecture.
+- [Terms of Use](TERMS.md) — project terms and limitations.
+- [Source license](LICENSE) — Mozilla Public License 2.0.
+
+The project has no proprietary backend, account system, database, or paid functionality. ChatGPT/OpenAI, GitHub, static hosting providers, and CDNs process data under their own policies; see the Privacy Policy for details.
