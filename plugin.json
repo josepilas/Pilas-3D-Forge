@@ -1,0 +1,46 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "pilas-3d-forge",
+  "version": "0.5.0",
+  "description": "Conversational 3D modeling workflow with component-first construction, PBR texturing, GLB delivery, and an experimental browser-based QA console.",
+  "author": {
+    "name": "José Pilas"
+  },
+  "license": "MPL-2.0",
+  "repository": "https://github.com/josepilas/Pilas-3D-Forge",
+  "logo": "assets/logo.png",
+  "composerIcon": "assets/logo.png",
+  "keywords": [
+    "3d",
+    "modeling",
+    "glb",
+    "gltf",
+    "procedural",
+    "cad",
+    "mesh",
+    "pbr",
+    "textures",
+    "geometry",
+    "quality-assurance",
+    "validation",
+    "three-mesh-bvh"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Pilas 3D Forge",
+        "shortDescription": "Conversational 3D modeling",
+        "longDescription": "Conversational 3D modeling workflow with component-first construction, PBR texturing, GLB delivery, and an experimental browser-based QA console. Source and QA prototype: https://github.com/josepilas/Pilas-3D-Forge. The static QA console is not embedded in ChatGPT.",
+        "developerName": "José Pilas",
+        "category": "Other",
+        "capabilities": [],
+        "defaultPrompt": [
+          "Create a detailed 3D asset from my description and deliver a GLB.",
+          "Build an editable 3D model with named components and PBR materials.",
+          "Inspect a GLB and report geometry or assembly issues."
+        ]
+      }
+    }
+  },
+  "skills": "./skills"
+}

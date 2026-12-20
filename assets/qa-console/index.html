@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#15181d">
+  <title>Pilas 3D Forge — QA Console</title>
+  <style>
+    :root{color-scheme:dark;--bg:#111419;--panel:#191e25;--panel2:#202731;--line:#303946;--text:#edf1f5;--muted:#9aa6b2;--green:#38c78a;--red:#ff6b73;--yellow:#f0bd55;--blue:#70a9ff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    header{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;background:#15191f}
+    h1{font-size:18px;margin:0;font-weight:750;letter-spacing:.02em}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+    .wrap{max-width:1440px;margin:0 auto;padding:18px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(320px,.8fr);gap:16px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0}.panel-head{padding:13px 15px;border-bottom:1px solid var(--line);font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .viewport{height:560px;position:relative;background:radial-gradient(ellipse at 50% 38%,#29313b 0,#151a21 62%,#101318 100%)}canvas{display:block;width:100%;height:100%}.drop{padding:22px;border:1px dashed #526173;border-radius:10px;margin:14px;background:#1a2028;text-align:center;color:var(--muted)}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}.btn{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--panel2);color:var(--text);font-weight:650;cursor:pointer}.btn.primary{background:#225e48;border-color:#2e8a67}.btn:disabled{opacity:.45;cursor:not-allowed}.btn:hover:not(:disabled){filter:brightness(1.14)}
+    input[type=file]{display:none}.filelabel{display:inline-flex;align-items:center;gap:8px}.status{padding:9px 14px;color:var(--muted);font-size:12px;border-top:1px solid var(--line)}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}.stat{background:var(--panel2);padding:10px;border-radius:9px}.stat b{font-size:20px;display:block}.stat span{font-size:11px;color:var(--muted)}
+    .right{display:flex;flex-direction:column;gap:16px;min-width:0}.result{padding:12px 14px}.summary{display:flex;align-items:center;gap:10px;margin-bottom:12px}.pill{font-size:11px;font-weight:800;letter-spacing:.05em;padding:5px 8px;border-radius:99px;background:#38404b;color:#dce3ec}.pill.pass{background:#164a37;color:#8af0c1}.pill.fail{background:#54232a;color:#ff9ca3}.pill.incomplete{background:#59451e;color:#ffe0a0}.pill.warning{background:#59451e;color:#ffe0a0}
+    .check{padding:10px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px}.check:first-child{border-top:0}.tag{font-size:10px;font-weight:800;letter-spacing:.04em}.tag.PASS{color:var(--green)}.tag.FAIL{color:var(--red)}.tag.WARNING{color:var(--yellow)}.tag.NOT_TESTED{color:var(--muted)}.check small{color:var(--muted);display:block;margin-top:3px;overflow-wrap:anywhere}
+    .tree{max-height:250px;overflow:auto;padding:8px 12px}.node{padding:5px 7px;border-radius:6px;color:#dce4ed;font-size:12px;display:flex;justify-content:space-between;gap:8px}.node:hover{background:#26313d;cursor:pointer}.node small{color:var(--muted)}
+    .notice{padding:12px 14px;color:var(--muted);font-size:11px;border-top:1px solid var(--line)}.footer{max-width:1440px;margin:0 auto;padding:0 18px 24px;color:var(--muted);font-size:11px}.hidden{display:none!important}
+    @media(max-width:950px){.wrap{grid-template-columns:1fr}.viewport{height:430px}}@media(max-width:550px){header{padding:14px}.wrap{padding:10px}.viewport{height:340px}.stats{grid-template-columns:repeat(2,1fr)}}
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"https://esm.sh/three@0.180.0","three/addons/":"https://esm.sh/three@0.180.0/examples/jsm/","three-mesh-bvh":"https://esm.sh/three-mesh-bvh@0.10.1?external=three","gltf-validator":"https://esm.sh/gltf-validator@2.0.0-dev.3.10"}}
+  </script>
+</head>
+<body>
+  <header>
+    <div><h1>PILAS 3D FORGE <span style="color:var(--blue)">/ QA CONSOLE</span></h1><div class="sub">Inspeção local de GLB · sem upload do modelo · sem backend de processamento</div></div>
+    <div class="sub">Prototype 0.1</div>
+  </header>
+  <main class="wrap">
+    <section class="panel">
+      <div class="panel-head"><span>Visualizador 3D</span><span id="modelName" class="sub">Nenhum modelo carregado</span></div>
+      <div class="viewport" id="viewport"><div id="empty" class="drop">Selecione ou arraste um arquivo .glb para começar.</div></div>
+      <div class="controls">
+        <label class="btn primary filelabel">Abrir GLB<input id="glbInput" type="file" accept=".glb,model/gltf-binary"></label>
+        <label class="btn filelabel">Asset Specification<input id="specInput" type="file" accept="application/json,.json"></label>
+        <button id="runBtn" class="btn" disabled>Executar QA</button>
+        <button id="reportBtn" class="btn" disabled>Baixar relatório</button>
+        <button id="shotBtn" class="btn" disabled>Salvar prévia</button>
+        <a class="btn" href="https://www.khronos.org/gltf/gltf-asset-auditor/" target="_blank" rel="noopener">Asset Auditor oficial ↗</a>
+      </div>
+      <div class="status" id="status">Aguardando arquivo GLB.</div>
+    </section>
+    <aside class="right">
+      <section class="panel">
+        <div class="panel-head">Resumo do ativo</div>
+        <div class="stats">
+          <div class="stat"><b id="meshCount">—</b><span>Meshes</span></div>
+          <div class="stat"><b id="triCount">—</b><span>Triângulos</span></div>
+          <div class="stat"><b id="matCount">—</b><span>Materiais</span></div>
+          <div class="stat"><b id="texCount">—</b><span>Texturas</span></div>
+          <div class="stat"><b id="nodeCount">—</b><span>Nós</span></div>
+          <div class="stat"><b id="dimensions">—</b><span>Dimensões (X × Y × Z)</span></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">Árvore da cena</div>
+        <div id="tree" class="tree"><div class="sub">Carregue um modelo para examinar os componentes.</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><span>Relatório QA</span><span id="overall" class="pill">AGUARDANDO</span></div>
+        <div id="checks" class="result"><div class="sub">Execute a verificação para gerar o relatório.</div></div>
+        <div class="notice">As verificações de montagem exigem Asset Specification com IDs de componentes e relações. Sem ela, essas verificações ficam como NOT_TESTED, não PASS.</div>
+      </section>
+    </aside>
+  </main>
+  <div class="footer">O arquivo GLB é processado no navegador. Bibliotecas de código são carregadas de CDNs públicos; o conteúdo do modelo não é enviado a esses CDNs. Para uso, hospede estes arquivos estáticos em uma origem HTTPS. Abrir via file:// pode bloquear módulos ES.</div>
+  <script type="module" src="./qa-console.js"></script>
+</body>
+</html>

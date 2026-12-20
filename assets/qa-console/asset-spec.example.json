@@ -1,0 +1,25 @@
+{
+  "assetType": "chair",
+  "units": "meters",
+  "upAxis": "Y",
+  "tolerance": 0.005,
+  "components": [
+    {"id": "seat", "nodeNames": ["Seat"], "role": "seat", "required": true},
+    {"id": "leg_front_left", "nodeNames": ["Leg_Front_Left"], "role": "support_leg", "required": true},
+    {"id": "leg_front_right", "nodeNames": ["Leg_Front_Right"], "role": "support_leg", "required": true},
+    {"id": "leg_rear_left", "nodeNames": ["Leg_Rear_Left"], "role": "support_leg", "required": true},
+    {"id": "leg_rear_right", "nodeNames": ["Leg_Rear_Right"], "role": "support_leg", "required": true},
+    {"id": "backrest", "nodeNames": ["Backrest"], "role": "backrest", "required": true}
+  ],
+  "relationships": [
+    {"type": "attached_to", "source": "leg_front_left", "target": "seat", "maxGap": 0.008, "severity": "BLOCKER"},
+    {"type": "attached_to", "source": "leg_front_right", "target": "seat", "maxGap": 0.008, "severity": "BLOCKER"},
+    {"type": "attached_to", "source": "leg_rear_left", "target": "seat", "maxGap": 0.008, "severity": "BLOCKER"},
+    {"type": "attached_to", "source": "leg_rear_right", "target": "seat", "maxGap": 0.008, "severity": "BLOCKER"},
+    {"type": "attached_to", "source": "backrest", "target": "seat", "maxGap": 0.008, "severity": "BLOCKER"},
+    {"type": "ground_contact", "source": "leg_front_left", "groundY": 0, "tolerance": 0.006},
+    {"type": "ground_contact", "source": "leg_front_right", "groundY": 0, "tolerance": 0.006},
+    {"type": "ground_contact", "source": "leg_rear_left", "groundY": 0, "tolerance": 0.006},
+    {"type": "ground_contact", "source": "leg_rear_right", "groundY": 0, "tolerance": 0.006}
+  ]
+}

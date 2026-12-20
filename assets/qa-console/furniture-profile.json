@@ -1,0 +1,29 @@
+{
+  "version": "1.0.6",
+  "fileSizeInKb": {"maximum": 12288, "minimum": -1},
+  "materials": {"maximum": 16, "minimum": 1},
+  "model": {
+    "objectCount": {
+      "nodes": {"maximum": 160, "minimum": 1},
+      "meshes": {"maximum": 100, "minimum": 1},
+      "primitives": {"maximum": 200, "minimum": 1}
+    },
+    "requireBeveledEdges": false,
+    "requireCleanRootNodeTransform": false,
+    "requireManifoldEdges": false,
+    "triangles": {"maximum": 500000, "minimum": 1}
+  },
+  "textures": {
+    "height": {"maximum": 4096, "minimum": 256},
+    "pbrColorRange": {"maximum": 243, "minimum": 30},
+    "requireDimensionsBePowersOfTwo": false,
+    "requireDimensionsBeQuadratic": false,
+    "width": {"maximum": 4096, "minimum": 256}
+  },
+  "uvs": {
+    "pixelsPerMeter": {"maximum": -1, "minimum": -1},
+    "requireNotInverted": false,
+    "requireNotOverlapping": false,
+    "requireRangeZeroToOne": false
+  }
+}
