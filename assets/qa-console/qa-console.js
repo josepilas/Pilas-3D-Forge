@@ -195,22 +195,22 @@ async function runQA() {
     if(hasTextureWithoutUV(mesh)) noUV++;
     if(!g.attributes.normal) missingNormals++;
   }
-  addCheck(report,badFloats===0?'PASS':'FAIL','mesh.finite','Finite coordinates',`${badFloats} mesh(es) com coordenadas não finitas.`,badFloats?'BLOCKER':'');
-  addCheck(report,degenerate===0?'PASS':'WARNING','mesh.degenerate','Degenerate triangles',`${degenerate} detectado(s) em ${sampled} triângulo(s) amostrado(s).`,'WARNING');
+  addCheck(report,badFloats===0?'PASS':'FAIL','mesh.finite','Finite coordinates',`${badFloats} mesh(es) have non-finite coordinates.`,badFloats?'BLOCKER':'');
+  addCheck(report,degenerate===0?'PASS':'WARNING','mesh.degenerate','Degenerate triangles',`${degenerate} detected in ${sampled} sampled triangle(s).`,'WARNING');
   addCheck(report,noUV===0?'PASS':'FAIL','material.uv','UV para texturas',`${noUV} mesh(es) usam textura sem atributo UV.`,noUV?'BLOCKER':'');
-  addCheck(report,missingNormals===0?'PASS':'WARNING','mesh.normals','Normal attributes',`${missingNormals} mesh(es) sem normais explícitas.`,'WARNING');
+  addCheck(report,missingNormals===0?'PASS':'WARNING','mesh.normals','Normal attributes',`${missingNormals} mesh(es) without explicit normals.`,'WARNING');
 
   const spec=state.spec;
   if(!spec || !Array.isArray(spec.components)) {
-    addCheck(report,'NOT_TESTED','spec.components','Componentes obrigatórios','No valid Asset Specification was loaded.');
-    addCheck(report,'NOT_TESTED','assembly.relationships','Relações de montagem','Load an Asset Specification to check attachments, supports, and clearances.');
+    addCheck(report,'NOT_TESTED','spec.components','Required components','No valid Asset Specification was loaded.');
+    addCheck(report,'NOT_TESTED','assembly.relationships','Assembly relationships','Load an Asset Specification to check attachments, supports, and clearances.');
   } else {
     const comps=getComponents(state.gltfScene,spec); const missing=[];
     for(const component of (spec.components||[])) {
       const item=comps.get(component.id);
       if(component.required!==false && (!item || item.meshes.length===0)) missing.push(component.id);
     }
-    addCheck(report,missing.length?'FAIL':'PASS','spec.components','Componentes obrigatórios',missing.length?`Missing: ${missing.join(', ')}.`:`Todos os ${spec.components.filter(c=>c.required!==false).length} required components were found.`,missing.length?'BLOCKER':'');
+    addCheck(report,missing.length?'FAIL':'PASS','spec.components','Required components',missing.length?`Missing: ${missing.join(', ')}.`:`All ${spec.components.filter(c=>c.required!==false).length} required components were found.`,missing.length?'BLOCKER':'');
     let relationFailures=0, relationWarnings=0, relationPasses=0, relationUntested=0;
     const relations=spec.relationships||[];
     for(const rel of relations) {
@@ -220,7 +220,7 @@ async function runQA() {
       if(rel.type==='ground_contact') {
         const box=componentBox(source); const groundY=Number.isFinite(rel.groundY)?rel.groundY:0; const gap=box?box.min.y-groundY:Infinity;
         const ok=Number.isFinite(gap)&&Math.abs(gap)<=tolerance;
-        addCheck(report,ok?'PASS':'FAIL',`assembly.${rel.source}.ground_contact`,`${rel.source}: ground contact`,`Vertical difference: ${gap.toFixed(5)}; tolerância: ${tolerance}.`,ok?'':(rel.severity||'BLOCKER'));
+        addCheck(report,ok?'PASS':'FAIL',`assembly.${rel.source}.ground_contact`,`${rel.source}: ground contact`,`Vertical difference: ${gap.toFixed(5)}; tolerance: ${tolerance}.`,ok?'':(rel.severity||'BLOCKER'));
         ok?relationPasses++:relationFailures++; continue;
       }
       if(rel.type==='supports') {
