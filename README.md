@@ -1,67 +1,60 @@
-<div align="center">
-  <img src="assets/logo.png" alt="Pilas 3D Forge logo" width="180" />
-  <h1>Pilas 3D Forge</h1>
-  <p><strong>Modelagem 3D conversacional com o GPT.</strong></p>
-  <p><a href="https://chatgpt.com/plugins/plugins_6b285f42540481919de9a21cf6c2bbd7">Abrir no ChatGPT</a> · <a href="LICENSE">MPL-2.0</a></p>
-  <p>Projeto criado e mantido por <strong>José Pilas</strong>.</p>
-</div>
+# Pilas 3D Forge
 
----
+![Pilas 3D Forge logo](./assets/logo.svg)
 
-## Português
+**Conversational 3D modeling for ChatGPT.**
 
-O **Pilas 3D Forge** é um fluxo de trabalho de modelagem 3D conduzido por conversa. Descreva o objeto; o GPT interpreta o pedido, planeja componentes, seleciona estratégias geométricas, trabalha materiais e prepara a entrega em GLB quando as ferramentas de execução necessárias estiverem disponíveis.
+Pilas 3D Forge is a conversation-driven workflow for planning, constructing, texturing, inspecting, and preparing 3D assets. Describe the object in natural language; the GPT interprets the request, plans components, selects geometric strategies, works with materials, and prepares GLB delivery when the required execution capabilities are available.
 
-### O que você pode pedir
+**Maintainer:** João Fabio Ribeiro Ferreira Cardoso  
+**Project credit:** José Pilas  
+**License:** Mozilla Public License 2.0 (MPL-2.0)
 
-- Modelos 3D compostos por peças independentes e organizadas.
-- Objetos mecânicos, móveis, produtos, estruturas, personagens e formas orgânicas.
-- Geometria procedural com perfis, curvas, extrusões, Sweep, Loft, revolução e booleanas, conforme os recursos disponíveis.
-- Materiais PBR e aplicação de imagens como texturas.
-- Texturas criadas pelo gerador de imagens do ChatGPT e coordenadas pelo próprio GPT.
-- Exportação de ativos em GLB.
-- Inspeção de malhas, componentes, proporções, materiais e relações de montagem.
+> The public ChatGPT directory listing is pending submission and review. The current development plugin may remain access-restricted until publication is approved.
 
-### Como usar
+## What you can ask for
 
-1. Acesse [Pilas 3D Forge no ChatGPT](https://chatgpt.com/plugins/plugins_6b285f42540481919de9a21cf6c2bbd7). O acesso depende das permissões configuradas para o plugin.
-2. Descreva o objeto em linguagem natural.
-3. Informe dimensões, materiais ou referências visuais quando forem importantes.
-4. Peça componentes separados quando quiser editar partes individualmente.
-5. Solicite a exportação GLB e um relatório de verificações.
+- Detailed models built from separately named components.
+- Furniture, mechanical objects, products, structures, characters, and organic forms.
+- Procedural geometry planning using profiles, curves, extrusions, sweeps, lofts, revolutions, and Boolean operations where supported.
+- PBR materials and image-based texturing.
+- Textures created with ChatGPT's image generation tools and coordinated by the GPT.
+- GLB asset export when file-generation tools are available.
+- Inspection of meshes, components, proportions, materials, and assembly relationships.
 
-### Qualidade e verificação
+## How to use it
 
-O projeto adota uma abordagem baseada em especificação: componentes obrigatórios, relações de montagem, inspeção geométrica, conferência de materiais e validação do GLB final.
+1. Open Pilas 3D Forge in ChatGPT when the plugin is available to your account.
+2. Describe the asset and its intended use.
+3. Provide dimensions, materials, and visual references when they matter.
+4. Request separately named components when you need an editable assembly.
+5. Request a GLB export and a report that distinguishes completed checks from checks that were not run.
 
-O repositório inclui um **protótipo experimental de QA no navegador** em `assets/qa-console/`. Ele usa Three.js, `three-mesh-bvh` e o Khronos glTF Validator para inspeção local de GLB. É um utilitário estático separado: não está automaticamente embutido na interface do ChatGPT e não realiza reparação geométrica automática.
+## Quality assurance
 
-### Estado do projeto
+The project follows a specification-driven approach: required components, assembly relationships, geometric inspection, material checks, and validation of the final GLB. A disconnected or separated mesh is not automatically an error; checks must account for intentional joints, clearances, fasteners, and open surfaces.
 
-O projeto está em desenvolvimento. Recursos que dependem de serviços de inferência neural, execução CAD nativa ou integração hospedada só devem ser considerados disponíveis quando estiverem efetivamente conectados e testados. Uma verificação não executada deve ser apresentada como não testada, nunca como aprovada.
+The repository includes an **experimental browser QA console** in `assets/qa-console/`. It uses Three.js, `three-mesh-bvh`, and the Khronos glTF Validator to inspect a user-selected GLB locally in the browser. It is a separate static utility, not an interactive ChatGPT frontend, and it does not automatically repair geometry. Its checks are technical screening, not engineering certification.
 
-### Licença e créditos
+## Architecture and privacy
 
-O código-fonte deste projeto é disponibilizado sob a **Mozilla Public License 2.0 (MPL-2.0)**. Consulte `LICENSE`. Bibliotecas e modelos de terceiros mantêm suas próprias licenças e avisos.
+Pilas 3D Forge is a skills-only, frontend-oriented project. It does not operate a proprietary application backend, API server, user-account system, database, file-storage service, analytics service, or telemetry collector. The QA console reads selected GLB files in the browser and loads third-party JavaScript libraries from public CDNs; it does not upload model bytes to a Pilas server.
 
-**Crédito do projeto: José Pilas.**
+ChatGPT/OpenAI, GitHub, static hosting providers, and CDNs process data under their own policies. See the [Privacy Policy](PRIVACY.md) for details.
 
----
+## Project status and limitations
 
-## English
+The project is under active development. The package provides agent workflows and a standalone QA prototype; it does not itself deploy a generative CAD engine, a GPU inference service, a hosted modeling backend, or an embedded ChatGPT app frontend. Actual generation and export depend on the tools available in the current ChatGPT environment. A check that was not executed must be reported as `NOT_TESTED`, never as `PASS`.
 
-**Pilas 3D Forge** is a conversational 3D modeling workflow for ChatGPT. Describe an asset in natural language; the GPT interprets the request, plans components, selects geometric strategies, works with materials, and prepares GLB delivery when the required execution capabilities are available.
+## License and third-party components
 
-Open [Pilas 3D Forge in ChatGPT](https://chatgpt.com/plugins/plugins_6b285f42540481919de9a21cf6c2bbd7) (access depends on the plugin's ChatGPT permissions). The repository includes the agent workflow, an experimental browser QA console, and project documentation. The console is not automatically embedded in ChatGPT and is not a hosted geometry backend.
-
-Project source is licensed under **MPL-2.0**. Third-party libraries and model weights retain their own licenses. Project credit: **José Pilas**.
-
+Project source is distributed under the **Mozilla Public License 2.0 (MPL-2.0)**; see [`LICENSE`](LICENSE). Third-party libraries, textures, assets, and model weights retain their own licenses and notices. Review their terms before redistribution or use.
 
 ## Support and policies
 
-- [Support](SUPPORT.md) — report issues and request help.
+- [Support](SUPPORT.md) — report reproducible issues and request help.
 - [Privacy Policy](PRIVACY.md) — data flows and frontend-only architecture.
 - [Terms of Use](TERMS.md) — project terms and limitations.
 - [Source license](LICENSE) — Mozilla Public License 2.0.
 
-The project has no proprietary backend, account system, database, or paid functionality. ChatGPT/OpenAI, GitHub, static hosting providers, and CDNs process data under their own policies; see the Privacy Policy for details.
+The project is intended for worldwide availability, subject to ChatGPT platform eligibility, local law, and directory availability.
