@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -28,47 +28,47 @@
 </head>
 <body>
   <header>
-    <div><h1>PILAS 3D FORGE <span style="color:var(--blue)">/ QA CONSOLE</span></h1><div class="sub">Inspeção local de GLB · sem upload do modelo · sem backend de processamento</div></div>
+    <div><h1>PILAS 3D FORGE <span style="color:var(--blue)">/ QA CONSOLE</span></h1><div class="sub">Local GLB inspection · no model upload · no processing backend</div></div>
     <div class="sub">Prototype 0.1</div>
   </header>
   <main class="wrap">
     <section class="panel">
-      <div class="panel-head"><span>Visualizador 3D</span><span id="modelName" class="sub">Nenhum modelo carregado</span></div>
-      <div class="viewport" id="viewport"><div id="empty" class="drop">Selecione ou arraste um arquivo .glb para começar.</div></div>
+      <div class="panel-head"><span>3D Viewer</span><span id="modelName" class="sub">No model loaded</span></div>
+      <div class="viewport" id="viewport"><div id="empty" class="drop">Select or drop a .glb file to begin.</div></div>
       <div class="controls">
-        <label class="btn primary filelabel">Abrir GLB<input id="glbInput" type="file" accept=".glb,model/gltf-binary"></label>
+        <label class="btn primary filelabel">Open GLB<input id="glbInput" type="file" accept=".glb,model/gltf-binary"></label>
         <label class="btn filelabel">Asset Specification<input id="specInput" type="file" accept="application/json,.json"></label>
-        <button id="runBtn" class="btn" disabled>Executar QA</button>
-        <button id="reportBtn" class="btn" disabled>Baixar relatório</button>
-        <button id="shotBtn" class="btn" disabled>Salvar prévia</button>
-        <a class="btn" href="https://www.khronos.org/gltf/gltf-asset-auditor/" target="_blank" rel="noopener">Asset Auditor oficial ↗</a>
+        <button id="runBtn" class="btn" disabled>Run QA</button>
+        <button id="reportBtn" class="btn" disabled>Download report</button>
+        <button id="shotBtn" class="btn" disabled>Save preview</button>
+        <a class="btn" href="https://www.khronos.org/gltf/gltf-asset-auditor/" target="_blank" rel="noopener">Official Asset Auditor ↗</a>
       </div>
-      <div class="status" id="status">Aguardando arquivo GLB.</div>
+      <div class="status" id="status">Waiting for a GLB file.</div>
     </section>
     <aside class="right">
       <section class="panel">
-        <div class="panel-head">Resumo do ativo</div>
+        <div class="panel-head">Asset summary</div>
         <div class="stats">
           <div class="stat"><b id="meshCount">—</b><span>Meshes</span></div>
-          <div class="stat"><b id="triCount">—</b><span>Triângulos</span></div>
+          <div class="stat"><b id="triCount">—</b><span>Triangles</span></div>
           <div class="stat"><b id="matCount">—</b><span>Materiais</span></div>
           <div class="stat"><b id="texCount">—</b><span>Texturas</span></div>
           <div class="stat"><b id="nodeCount">—</b><span>Nós</span></div>
-          <div class="stat"><b id="dimensions">—</b><span>Dimensões (X × Y × Z)</span></div>
+          <div class="stat"><b id="dimensions">—</b><span>Dimensions (X × Y × Z)</span></div>
         </div>
       </section>
       <section class="panel">
-        <div class="panel-head">Árvore da cena</div>
-        <div id="tree" class="tree"><div class="sub">Carregue um modelo para examinar os componentes.</div></div>
+        <div class="panel-head">Scene tree</div>
+        <div id="tree" class="tree"><div class="sub">Load a model to inspect its components.</div></div>
       </section>
       <section class="panel">
-        <div class="panel-head"><span>Relatório QA</span><span id="overall" class="pill">AGUARDANDO</span></div>
-        <div id="checks" class="result"><div class="sub">Execute a verificação para gerar o relatório.</div></div>
-        <div class="notice">As verificações de montagem exigem Asset Specification com IDs de componentes e relações. Sem ela, essas verificações ficam como NOT_TESTED, não PASS.</div>
+        <div class="panel-head"><span>QA report</span><span id="overall" class="pill">WAITING</span></div>
+        <div id="checks" class="result"><div class="sub">Run the checks to generate a report.</div></div>
+        <div class="notice">Assembly checks require an Asset Specification with component IDs and relationships. Without it, those checks remain NOT_TESTED, not PASS.</div>
       </section>
     </aside>
   </main>
-  <div class="footer">O arquivo GLB é processado no navegador. Bibliotecas de código são carregadas de CDNs públicos; o conteúdo do modelo não é enviado a esses CDNs. Para uso, hospede estes arquivos estáticos em uma origem HTTPS. Abrir via file:// pode bloquear módulos ES.</div>
+  <div class="footer">The GLB file is processed in your browser. JavaScript libraries are loaded from public CDNs; model data is not sent to those CDNs. Host these static files on an HTTPS origin. Opening the page through file:// may block ES modules.</div>
   <script type="module" src="./qa-console.js"></script>
 </body>
 </html>
