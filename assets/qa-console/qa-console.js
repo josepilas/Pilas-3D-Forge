@@ -50,10 +50,10 @@ function resetOldModel() {
 }
 
 function loadGLB(file) {
-  if (!file || !file.name.toLowerCase().endsWith('.glb')) throw new Error('Selecione um arquivo .glb.');
+  if (!file || !file.name.toLowerCase().endsWith('.glb')) throw new Error('Select a .glb file.');
   setStatus(`Lendo ${file.name}…`);
   const reader = new FileReader();
-  reader.onerror = () => setStatus('Falha ao ler o arquivo.');
+  reader.onerror = () => setStatus('Failed to read the file.');
   reader.onload = () => {
     const bytes = reader.result;
     new GLTFLoader().parse(bytes, '', (gltf) => {
@@ -75,13 +75,13 @@ function loadGLB(file) {
       });
       const box = new THREE.Box3().setFromObject(gltf.scene, true); const size = box.getSize(new THREE.Vector3());
       $('modelName').textContent = file.name; $('meshCount').textContent = state.meshes.length;
-      $('triCount').textContent = triangleCount.toLocaleString('pt-BR'); $('matCount').textContent = materials.size;
+      $('triCount').textContent = triangleCount.toLocaleString('en-US'); $('matCount').textContent = materials.size;
       $('texCount').textContent = textures.size; $('nodeCount').textContent = nodeCount;
       $('dimensions').textContent = `${size.x.toFixed(3)} × ${size.y.toFixed(3)} × ${size.z.toFixed(3)}`;
       $('empty').classList.add('hidden'); $('runBtn').disabled = false; $('shotBtn').disabled = false;
-      renderTree(gltf.scene); setStatus(`Modelo carregado: ${state.meshes.length} meshes, ${triangleCount.toLocaleString('pt-BR')} triângulos.`);
-      state.report = null; $('reportBtn').disabled = true; $('overall').textContent = 'AGUARDANDO'; $('overall').className = 'pill';
-      $('checks').innerHTML = '<div class="sub">Modelo carregado. Execute QA para validar o arquivo.</div>';
+      renderTree(gltf.scene); setStatus(`Modelo carregado: ${state.meshes.length} meshes, ${triangleCount.toLocaleString('en-US')} triangles.`);
+      state.report = null; $('reportBtn').disabled = true; $('overall').textContent = 'WAITING'; $('overall').className = 'pill';
+      $('checks').innerHTML = '<div class="sub">Model loaded. Run QA to validate the file.</div>';
     }, (err) => { console.error(err); setStatus(`Erro ao interpretar GLB: ${err?.message || err}`); });
   };
   reader.readAsArrayBuffer(file);
@@ -177,15 +177,15 @@ function minDistanceBetween(a,b,maxGap) {
 
 async function runQA() {
   if(!state.file || !state.bytes || !state.gltfScene) return;
-  $('runBtn').disabled=true; setStatus('Executando validação local…');
+  $('runBtn').disabled=true; setStatus('Running local validation…');
   const report={tool:'Pilas 3D Forge Browser QA',version:'0.1.0',file:state.file.name,fileBytes:state.file.size,createdAt:new Date().toISOString(),overall_status:'INCOMPLETE',checks:[],limitations:[],summary:{meshCount:state.meshes.length}};
   try {
-    addCheck(report,'PASS','gltf.three_parse','Carregamento Three.js','GLTFLoader conseguiu interpretar o arquivo e construir a cena.');
+    addCheck(report,'PASS','gltf.three_parse','Three.js loading','GLTFLoader parsed the file and built the scene.');
     const gltfReport=await validator.validateBytes(new Uint8Array(state.bytes),{uri:state.file.name,maxIssues:200});
     const errors=gltfReport.issues?.numErrors||0, warnings=gltfReport.issues?.numWarnings||0;
     addCheck(report,errors===0?'PASS':'FAIL','gltf.structural','Khronos glTF Validator',`${errors} erro(s), ${warnings} aviso(s).`,errors?'BLOCKER':'');
     report.gltfValidator={version:gltfReport.info?.version||null,stats:gltfReport.info?.stats||null,issues:gltfReport.issues||null,messages:gltfReport.issues?.messages||[]};
-  } catch(err) { addCheck(report,'NOT_TESTED','gltf.structural','Khronos glTF Validator',String(err)); report.limitations.push('Validador Khronos não pôde ser executado nesta sessão.'); }
+  } catch(err) { addCheck(report,'NOT_TESTED','gltf.structural','Khronos glTF Validator',String(err)); report.limitations.push('Khronos Validator could not run in this session.'); }
 
   let badFloats=0, degenerate=0, sampled=0, noUV=0, missingNormals=0;
   for(const mesh of state.meshes) {
@@ -195,48 +195,48 @@ async function runQA() {
     if(hasTextureWithoutUV(mesh)) noUV++;
     if(!g.attributes.normal) missingNormals++;
   }
-  addCheck(report,badFloats===0?'PASS':'FAIL','mesh.finite','Coordenadas finitas',`${badFloats} mesh(es) com coordenadas não finitas.`,badFloats?'BLOCKER':'');
-  addCheck(report,degenerate===0?'PASS':'WARNING','mesh.degenerate','Triângulos degenerados',`${degenerate} detectado(s) em ${sampled} triângulo(s) amostrado(s).`,'WARNING');
+  addCheck(report,badFloats===0?'PASS':'FAIL','mesh.finite','Finite coordinates',`${badFloats} mesh(es) com coordenadas não finitas.`,badFloats?'BLOCKER':'');
+  addCheck(report,degenerate===0?'PASS':'WARNING','mesh.degenerate','Degenerate triangles',`${degenerate} detectado(s) em ${sampled} triângulo(s) amostrado(s).`,'WARNING');
   addCheck(report,noUV===0?'PASS':'FAIL','material.uv','UV para texturas',`${noUV} mesh(es) usam textura sem atributo UV.`,noUV?'BLOCKER':'');
-  addCheck(report,missingNormals===0?'PASS':'WARNING','mesh.normals','Atributos de normais',`${missingNormals} mesh(es) sem normais explícitas.`,'WARNING');
+  addCheck(report,missingNormals===0?'PASS':'WARNING','mesh.normals','Normal attributes',`${missingNormals} mesh(es) sem normais explícitas.`,'WARNING');
 
   const spec=state.spec;
   if(!spec || !Array.isArray(spec.components)) {
-    addCheck(report,'NOT_TESTED','spec.components','Componentes obrigatórios','Nenhuma Asset Specification válida foi carregada.');
-    addCheck(report,'NOT_TESTED','assembly.relationships','Relações de montagem','Carregue uma Asset Specification para verificar anexos, apoios e folgas.');
+    addCheck(report,'NOT_TESTED','spec.components','Componentes obrigatórios','No valid Asset Specification was loaded.');
+    addCheck(report,'NOT_TESTED','assembly.relationships','Relações de montagem','Load an Asset Specification to check attachments, supports, and clearances.');
   } else {
     const comps=getComponents(state.gltfScene,spec); const missing=[];
     for(const component of (spec.components||[])) {
       const item=comps.get(component.id);
       if(component.required!==false && (!item || item.meshes.length===0)) missing.push(component.id);
     }
-    addCheck(report,missing.length?'FAIL':'PASS','spec.components','Componentes obrigatórios',missing.length?`Ausentes: ${missing.join(', ')}.`:`Todos os ${spec.components.filter(c=>c.required!==false).length} componentes obrigatórios foram encontrados.`,missing.length?'BLOCKER':'');
+    addCheck(report,missing.length?'FAIL':'PASS','spec.components','Componentes obrigatórios',missing.length?`Missing: ${missing.join(', ')}.`:`Todos os ${spec.components.filter(c=>c.required!==false).length} required components were found.`,missing.length?'BLOCKER':'');
     let relationFailures=0, relationWarnings=0, relationPasses=0, relationUntested=0;
     const relations=spec.relationships||[];
     for(const rel of relations) {
       const source=comps.get(rel.source), target=rel.target?comps.get(rel.target):null;
-      if(!source || !source.meshes.length || (rel.target && (!target || !target.meshes.length))) { relationUntested++; addCheck(report,'NOT_TESTED',`assembly.${rel.source}.${rel.type}`,`${rel.source}: ${rel.type}`,'Componente de origem ou destino não foi mapeado.'); continue; }
+      if(!source || !source.meshes.length || (rel.target && (!target || !target.meshes.length))) { relationUntested++; addCheck(report,'NOT_TESTED',`assembly.${rel.source}.${rel.type}`,`${rel.source}: ${rel.type}`,'Source or target component was not mapped.'); continue; }
       const tolerance=Number.isFinite(rel.tolerance)?rel.tolerance:(Number.isFinite(spec.tolerance)?spec.tolerance:0.005);
       if(rel.type==='ground_contact') {
         const box=componentBox(source); const groundY=Number.isFinite(rel.groundY)?rel.groundY:0; const gap=box?box.min.y-groundY:Infinity;
         const ok=Number.isFinite(gap)&&Math.abs(gap)<=tolerance;
-        addCheck(report,ok?'PASS':'FAIL',`assembly.${rel.source}.ground_contact`,`${rel.source}: contato com o chão`,`Diferença vertical: ${gap.toFixed(5)}; tolerância: ${tolerance}.`,ok?'':(rel.severity||'BLOCKER'));
+        addCheck(report,ok?'PASS':'FAIL',`assembly.${rel.source}.ground_contact`,`${rel.source}: ground contact`,`Vertical difference: ${gap.toFixed(5)}; tolerância: ${tolerance}.`,ok?'':(rel.severity||'BLOCKER'));
         ok?relationPasses++:relationFailures++; continue;
       }
       if(rel.type==='supports') {
         const a=componentBox(source), b=componentBox(target); const verticalGap=b.min.y-a.max.y;
         const overlapX=Math.min(a.max.x,b.max.x)-Math.max(a.min.x,b.min.x); const overlapZ=Math.min(a.max.z,b.max.z)-Math.max(a.min.z,b.min.z);
         const ok=verticalGap>=-tolerance && verticalGap<=(rel.maxGap??tolerance) && overlapX>0 && overlapZ>0;
-        addCheck(report,ok?'PASS':'FAIL',`assembly.${rel.source}.supports.${rel.target}`,`${rel.source} suporta ${rel.target}`,`Folga vertical: ${verticalGap.toFixed(5)}; sobreposição X/Z: ${overlapX.toFixed(5)} / ${overlapZ.toFixed(5)}.`,ok?'':(rel.severity||'BLOCKER'));
+        addCheck(report,ok?'PASS':'FAIL',`assembly.${rel.source}.supports.${rel.target}`,`${rel.source} supports ${rel.target}`,`Vertical gap: ${verticalGap.toFixed(5)}; X/Z overlap: ${overlapX.toFixed(5)} / ${overlapZ.toFixed(5)}.`,ok?'':(rel.severity||'BLOCKER'));
         ok?relationPasses++:relationFailures++; continue;
       }
       const maxGap=Number.isFinite(rel.maxGap)?rel.maxGap:(Number.isFinite(rel.tolerance)?rel.tolerance:0.01);
       const proximity=minDistanceBetween(source.meshes,target.meshes,Math.max(maxGap,rel.maxGap||0.01));
-      let ok=false, status='FAIL', detail=`Distância mínima: ${Number.isFinite(proximity.distance)?proximity.distance.toFixed(5):'maior que o limite consultado'}; consultas: ${proximity.tested}.`;
+      let ok=false, status='FAIL', detail=`Minimum distance: ${Number.isFinite(proximity.distance)?proximity.distance.toFixed(5):'above the query limit'}; consultas: ${proximity.tested}.`;
       if(rel.type==='clearance_from') { const min=rel.minGap??0; ok=Number.isFinite(proximity.distance)&&proximity.distance>=min&&proximity.distance<=maxGap; }
       else if(['attached_to','hinged_to','rests_on'].includes(rel.type)) ok=Number.isFinite(proximity.distance)&&proximity.distance<=maxGap;
       else if(rel.type==='no_intersection') ok=!proximity.intersects;
-      else { relationUntested++; addCheck(report,'NOT_TESTED',`assembly.${rel.source}.${rel.type}`,`${rel.source}: ${rel.type}`,'Tipo de relação ainda não implementado no console.'); continue; }
+      else { relationUntested++; addCheck(report,'NOT_TESTED',`assembly.${rel.source}.${rel.type}`,`${rel.source}: ${rel.type}`,'This relationship type is not yet implemented in the console.'); continue; }
       status=ok?'PASS':(rel.severity==='WARNING'?'WARNING':'FAIL');
       addCheck(report,status,`assembly.${rel.source}.${rel.type}.${rel.target}`,`${rel.source} → ${rel.target}: ${rel.type}`,detail,ok?'':(rel.severity||'BLOCKER'));
       if(ok) relationPasses++; else if(status==='WARNING') relationWarnings++; else relationFailures++;
@@ -245,7 +245,7 @@ async function runQA() {
   }
   report.overall_status=report.checks.some(c=>c.status==='FAIL'&&c.severity==='BLOCKER')?'FAIL':report.checks.some(c=>c.status==='NOT_TESTED')?'INCOMPLETE':report.checks.some(c=>c.status==='WARNING')?'WARNING':'PASS';
   state.report=report; renderReport(report); $('reportBtn').disabled=false; $('runBtn').disabled=false;
-  setStatus(`QA concluído: ${report.overall_status}. O conteúdo do GLB permaneceu no navegador.`);
+  setStatus(`QA complete: ${report.overall_status}. The GLB data remained in your browser.`);
 }
 
 function renderReport(report) {
@@ -261,7 +261,7 @@ function renderReport(report) {
 
 function downloadBlob(name,blob) { const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1500); }
 $('glbInput').addEventListener('change',e=>{try{loadGLB(e.target.files?.[0]);}catch(err){setStatus(err.message);}});
-$('specInput').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{state.spec=JSON.parse(await file.text());setStatus(`Asset Specification carregada: ${(state.spec.components||[]).length} componentes.`);}catch(err){state.spec=null;setStatus(`JSON de especificação inválido: ${err.message}`);}});
+$('specInput').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{state.spec=JSON.parse(await file.text());setStatus(`Asset Specification loaded: ${(state.spec.components||[]).length} components.`);}catch(err){state.spec=null;setStatus(`Invalid specification JSON: ${err.message}`);}});
 $('runBtn').addEventListener('click',()=>runQA().catch(err=>{console.error(err);setStatus(`Falha no QA: ${err.message}`);$('runBtn').disabled=false;}));
 $('reportBtn').addEventListener('click',()=>{if(state.report)downloadBlob('pilas-qa-report.json',new Blob([JSON.stringify(state.report,null,2)],{type:'application/json'}));});
 $('shotBtn').addEventListener('click',()=>state.renderer.domElement.toBlob(blob=>blob&&downloadBlob('pilas-qa-preview.png',blob),'image/png'));
