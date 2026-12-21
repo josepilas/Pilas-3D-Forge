@@ -1,60 +1,40 @@
 # Privacy Policy — Pilas 3D Forge
 
-**Last updated:** 20 December 2026
+Updated 21 December 2026
 
-Pilas 3D Forge is an open-source, frontend-only project created by **José Pilas**. The project does not operate its own application backend, API server, user-account system, database, file-storage service, analytics service, or telemetry collector.
+Pilas 3D Forge is an open-source 3D modeling project by **José Pilas**. The maintainer does not operate a central model store, user-account service, analytics system or advertising tracker. Data flows depend on which features you enable and which providers you use.
 
-This policy explains the data flows associated with the project itself. It does not replace the privacy policies of ChatGPT/OpenAI, GitHub, or third-party services used to load browser libraries.
+## Browser editor and project storage
 
-## 1. Information handled by the project
+The editor reads selected GLB files, images and project JSON on your device. It loads the bundled anatomical model from the same site when needed. A local or static web server receives ordinary requests for the application and its resources. Opening a file in Studio does not send that file to the project maintainer.
 
-### ChatGPT conversation
+Studio autosaves one current project per browser origin in IndexedDB, including referenced imported files. This data can outlast the tab and may be available to other people using the same browser profile. Undo history is kept in memory. Downloaded projects can contain embedded models and images. GLB files, previews and reports can expose names, object IDs, geometry, textures, measurements and other metadata.
 
-When you use Pilas 3D Forge through ChatGPT, your prompts, conversation content, and any files or images you provide are handled by the ChatGPT platform. OpenAI processes that information under its own terms and privacy policies. The project author does not operate the ChatGPT infrastructure and does not receive a separate copy of your conversations through a Pilas server.
+To remove the autosave, close Studio and clear site data for the editor's origin in your browser. This can also remove other data stored by that origin. Delete exported files, backups and clipboard contents separately. Save any projects you need before clearing site data.
 
-### Browser-based QA Console
+## Optional data sharing and automation
 
-The experimental QA Console is a static browser frontend.
+| Workflow | Data handled |
+| --- | --- |
+| Manual chat | Preparing a prompt builds a local scene description and viewport image. Copying uses the system clipboard. Your chat provider receives content that you paste or attach according to its own policies. |
+| Live MCP | Pairing authorizes a local client to read and edit the scene, capture rendered views and run checks. The local bridge receives the scene during inspection and can return all or part of it to the client. Its provider may process tool calls, scene data, rendered images and results. Use **Desconectar** or close the editor to revoke live access. |
+| Headless CLI or MCP | An isolated browser processes structured jobs using the built application. The runner writes previews, editable projects, reports, eligible GLB files and applicable credits to a local directory. The invoking client can receive output paths, measurements and findings. Delete saved jobs and delivery folders when no longer needed. |
+| Optional GPT server | With `npm run studio:gpt`, choosing **Enviar à OpenAI** sends the prompt, scene and command context, QA information and a rendered view through a local Node.js server to the OpenAI API. The scene may include hidden component names or custom vertex data. The image may reveal confidential models or textures. Reviewing or discarding a returned proposal takes place after the request has been sent. |
 
-- A GLB selected through the file picker is read by the browser for local inspection.
-- The GLB bytes are not uploaded to a Pilas 3D Forge server because the project has no such server.
-- The console may request JavaScript modules from public content-delivery networks (CDNs) to load Three.js, three-mesh-bvh, and the Khronos glTF Validator. Those providers receive ordinary network-request metadata such as IP address, browser headers, and requested resource URLs under their own policies.
-- A locally selected model and its inspection data remain in the browser session unless you explicitly export or share the resulting report yourself.
+The [optional GPT server](assistant/README.md) reads its API key from the server environment and sends requests with `store: false`. It keeps no request history of its own. Provider retention policies, including abuse monitoring, can still apply. See [OpenAI API data controls](https://developers.openai.com/api/docs/guides/your-data) and the [OpenAI Privacy Policy](https://openai.com/policies/privacy-policy/). A connected client or chat service may keep its own records. Manage those with the relevant provider.
 
-The static console may be hosted by a third-party static hosting provider. That provider may receive ordinary web request logs under its own privacy policy. Hosting does not create a Pilas application backend.
+## Hosting, dependencies and public issues
 
-### GitHub
+- The separate [browser QA Console](assets/qa-console/README.md) inspects selected GLBs locally and loads third-party JavaScript libraries from public CDNs. CDNs and static hosts can receive IP addresses, requested URLs and browser headers. External code runs in the browser, so use trusted providers and avoid opening sensitive files on untrusted sites.
+- Installing dependencies and downloading a browser may contact package registries, browser distributors or mirrors.
+- GitHub processes repository visits, issues and contributions under its [Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement) and [Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service). Issues and attachments can be public. Remove private files, credentials, API keys, pairing codes, personal information and confidential scene details.
 
-If you visit this repository, open an issue, or interact with project content on GitHub, GitHub processes information according to its own privacy statement and terms. Public issue content is visible to others. Do not post private files, passwords, API keys, personal data, or confidential information in public issues.
+## Security and eligibility
 
-## 2. Collection, storage, and sharing by the project
+Use trusted clients and local software. Keep the optional servers on the loopback interface. Keep pairing codes private and API keys out of browser code, prompts, project files and version control. Pairing gives a client live editing capabilities. Disconnect when finished and stop local servers when they are no longer in use.
 
-Pilas 3D Forge does not independently collect, store, sell, rent, or share user prompts, GLB files, textures, reports, or account data because it does not operate a backend or user database.
+The project is a general-purpose modeling tool. It is not directed to children under 13. Follow the age and eligibility requirements of any connected service.
 
-The project does not include its own analytics or advertising tracker. This statement does not cover processing performed by ChatGPT/OpenAI, GitHub, a selected static host, or a CDN.
+## Changes and contact
 
-## 3. Retention and deletion
-
-The project has no independent user-data store from which to retrieve or delete user records. Browser-console data remains subject to the browser session and any files you choose to save. Data held by ChatGPT, GitHub, a hosting provider, or a CDN is governed by that provider's retention and deletion controls and policies.
-
-## 4. Children
-
-Pilas 3D Forge is a general-purpose 3D modeling workflow and is not designed or marketed specifically for children under 13. Users must follow the applicable age requirements and terms of the ChatGPT platform and other services they use.
-
-## 5. Security
-
-Because the project has no backend, it does not maintain a separate server-side repository of user models. You should still treat downloaded files and third-party browser code carefully, use trusted versions, and avoid loading confidential models into services you do not trust.
-
-## 6. Changes to this policy
-
-Changes will be published in this repository with an updated date.
-
-## 7. Contact
-
-For project questions or privacy-policy corrections, use the public [GitHub Issues page](https://github.com/josepilas/Pilas-3D-Forge/issues). Do not include private or sensitive information in a public issue.
-
-## 8. Third-party policies
-
-- [OpenAI Privacy Policy](https://openai.com/policies/privacy-policy/)
-- [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement)
-- [GitHub Terms of Service](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)
+Updates will be posted here with a revised date. For privacy-policy corrections or general questions, use [GitHub Issues](https://github.com/josepilas/Pilas-3D-Forge/issues) with a sanitized description.

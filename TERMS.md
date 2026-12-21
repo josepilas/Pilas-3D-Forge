@@ -1,22 +1,24 @@
 # Terms of Use — Pilas 3D Forge
 
-**Last updated:** 20 December 2026
+Updated 21 December 2026
 
-Pilas 3D Forge is an open-source, frontend-only 3D modeling workflow created by **José Pilas** and released under the **Mozilla Public License 2.0 (MPL-2.0)**. These terms describe the project itself; they do not replace the terms of ChatGPT/OpenAI, GitHub, or third-party libraries and services.
+Pilas 3D Forge is an open-source 3D modeling project created by **José Pilas**. These terms describe the project. ChatGPT/OpenAI, GitHub, other providers and third-party libraries have their own terms.
 
 ## 1. Free and open-source project
 
-Pilas 3D Forge does not charge for access, offer paid features, sell products, process payments, or provide subscriptions. Its project source is distributed under MPL-2.0. The license applies to covered project source files; third-party dependencies, assets, and model weights may have separate licenses and restrictions.
+Pilas 3D Forge does not charge for access, offer paid features, sell products, process payments, or provide subscriptions. Covered source files are distributed under the [Mozilla Public License 2.0](LICENSE). Third-party dependencies and assets retain their own licenses.
 
-## 2. Frontend-only architecture
+The anatomical meshes are adapted from [Écorché](https://github.com/Charleeh/ecorche), based on BodyParts3D and Z-Anatomy, and distributed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). When distributing these meshes, including in exported scenes, retain the [required attribution](public/anatomy/README.md), identify changes and share adapted meshes under the same license.
 
-The project does not operate a proprietary backend, API server, user-account service, database, or model-file storage service. ChatGPT performs the conversation and agent coordination. The experimental QA Console runs in the user's browser and may load third-party JavaScript dependencies from CDNs.
+## 2. Local software and optional services
 
-Use of ChatGPT, GitHub, a static hosting provider, or a CDN is also governed by the respective provider's terms.
+The browser editor uses local storage. The project also provides optional local software for automated rendering, MCP control and GPT proposals. A paired client can inspect, capture and edit the scene. Headless delivery writes files on the local computer. Review the [Privacy Policy](PRIVACY.md) before sharing project data.
+
+External services, including the optional OpenAI API, may charge for use. Review applicable pricing and permissions before submitting requests. Using ChatGPT, GitHub, a static host or a CDN is also governed by the respective provider's terms.
 
 ## 3. User responsibilities
 
-You are responsible for:
+Your responsibilities include
 - Having the rights or permissions needed to use images, textures, prompts, and other materials you provide.
 - Reviewing generated models and exported GLB files before using, sharing, publishing, printing, or deploying them.
 - Checking third-party licenses for any library, model, model weight, texture, or other asset you use.
@@ -27,7 +29,7 @@ You are responsible for:
 
 Generated geometry, textures, and QA results may contain errors. A successful export or a passing automated check does not guarantee that a model is complete, safe, structurally sound, manufacturable, or fit for a particular purpose.
 
-The experimental browser QA Console provides technical and geometric screening only. It is not a substitute for professional engineering analysis, safety certification, structural testing, or human review. Physics plausibility checks, when available, do not certify real-world strength or safety.
+The editor, headless runner and experimental QA Console provide technical and geometric screening only. They cannot replace professional engineering analysis, safety certification, structural testing or human review. The anatomy example uses approximate pivots and simplified meshes for visualization. It has no clinical validation. Do not use it for diagnosis or treatment.
 
 ## 5. No warranty
 

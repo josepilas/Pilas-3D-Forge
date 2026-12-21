@@ -1,0 +1,8 @@
+{
+  "preset":"skeleton",
+  "commands":[
+    {"op":"update","id":"elbow-E","patch":{"rotation":[-20,0,0]}},
+    {"op":"update","id":"shoulder-E","patch":{"rotation":[0,0,5]}},
+    {"op":"update","id":"skull","patch":{"rotation":[2,10,0]}}
+  ]
+}

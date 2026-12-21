@@ -1,13 +1,13 @@
 {
   "interface": {
     "displayName": "Pilas 3D Forge",
-    "shortDescription": "Conversational 3D modeling",
-    "longDescription": "A ChatGPT-guided workflow for component-first 3D modeling, procedural geometry planning, PBR materials, texturing, GLB delivery, and quality review. The package also includes an experimental standalone browser QA console for inspecting GLB files locally with Three.js, three-mesh-bvh, and the Khronos glTF Validator. The console is not embedded in ChatGPT and does not perform automatic geometry repair. Actual asset generation and export depend on the execution tools available in the current ChatGPT environment. This skills-only project does not operate a proprietary application backend, user accounts, or a database.",
+    "shortDescription": "Create and verify 3D models",
+    "longDescription": "Turn prompts into GLB models, rendered previews and editable scenes. A local MCP server runs the Three.js renderer in the background. Inspect geometry, change materials and lighting, pose named components and test assembly constraints. An optional browser studio supports interactive editing.",
     "developerName": "João Fabio Ribeiro Ferreira Cardoso",
     "category": "Developer Tools",
     "capabilities": [],
     "defaultPrompt": [
-      "Create a detailed 3D chair with separate, named components and realistic wood materials.",
+      "Build a wooden chair, check all four supports and joints, then deliver a GLB and preview.",
       "Build a product model with smooth geometry, PBR materials, and a GLB-ready scene.",
       "Review this GLB for missing parts, disconnected components, and geometry issues."
     ],
@@ -19,8 +19,8 @@
     "composerIcon": "./assets/logo.svg"
   },
   "name": "pilas-3d-forge",
-  "version": "0.6.0",
-  "description": "Conversational, component-first 3D modeling workflow for ChatGPT, with PBR texturing, GLB delivery, and experimental browser-based quality checks.",
+  "version": "0.7.0",
+  "description": "Create, inspect and deliver editable 3D scenes from conversation with a background renderer, component-level editing and assembly checks.",
   "author": {
     "name": "João Fabio Ribeiro Ferreira Cardoso"
   },
@@ -41,5 +41,6 @@
   ],
   "repository": "https://github.com/josepilas/Pilas-3D-Forge",
   "license": "MPL-2.0",
-  "skills": "./skills"
+  "skills": "./skills",
+  "mcpServers": "./.mcp.json"
 }

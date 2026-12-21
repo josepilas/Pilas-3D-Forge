@@ -1,0 +1,8 @@
+{
+  "preset": "chair",
+  "commands": [
+    {"op":"scene","name":"Carvalho e couro azul"},
+    {"op":"update","id":"seat","patch":{"material":{"color":"#214b62","texture":"weave","repeat":3,"roughness":0.76}}},
+    {"op":"update","id":"key","patch":{"light":{"intensity":2.4}}}
+  ]
+}

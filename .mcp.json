@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "pilas": {
+      "command": "node",
+      "args": ["--import", "tsx", "${PLUGIN_ROOT}/bridge/server.ts"],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}
