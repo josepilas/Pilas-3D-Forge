@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">Pilas 3D Forge</title><desc id="desc">A dark wireframe 3D cube with a diagonal cyan-accented modeling brush.</desc>
+<defs>
+  <linearGradient id="top" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#354454"/><stop offset="1" stop-color="#141b24"/></linearGradient>
+  <linearGradient id="left" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#263442"/><stop offset="1" stop-color="#10161e"/></linearGradient>
+  <linearGradient id="right" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#344452"/><stop offset="1" stop-color="#151d27"/></linearGradient>
+  <linearGradient id="handle" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#68727c"/><stop offset=".25" stop-color="#151a20"/><stop offset=".8" stop-color="#333e49"/><stop offset="1" stop-color="#10151b"/></linearGradient>
+  <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#72e9ff"/><stop offset=".5" stop-color="#10bce8"/><stop offset="1" stop-color="#0875b7"/></linearGradient>
+  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="512" height="512" rx="54" fill="#f7f9fc"/>
+<ellipse cx="254" cy="435" rx="184" ry="26" fill="#0c1620" opacity=".16" filter="url(#shadow)"/>
+<path d="M88 180 256 82 424 180 256 278Z" fill="url(#top)" stroke="#d8e3ed" stroke-width="9" stroke-linejoin="round"/>
+<path d="M88 180 256 278 256 448 88 350Z" fill="url(#left)" stroke="#d8e3ed" stroke-width="9" stroke-linejoin="round"/>
+<path d="M424 180 256 278 256 448 424 350Z" fill="url(#right)" stroke="#d8e3ed" stroke-width="9" stroke-linejoin="round"/>
+<g fill="none" stroke="#dce7f1" stroke-width="7" opacity=".95" stroke-linecap="round">
+  <path d="m144 147 168 98M200 114l168 98M200 212l168-98M144 245l168-98"/>
+  <path d="m144 212 168 98M200 180l168 98" opacity=".2"/>
+  <path d="m172 229 0 114M214 254l0 170M340 229l0 114M298 254l0 170" opacity=".55"/>
+  <path d="m88 265 168 98 168-98M88 322l168 98 168-98" opacity=".6"/>
+</g>
+<path d="M148 424 316 191" stroke="#f5f8fc" stroke-width="62" stroke-linecap="round" opacity=".88"/>
+<path d="M148 424 316 191" stroke="url(#handle)" stroke-width="48" stroke-linecap="round"/>
+<path d="m266 257 33-46 42 30-33 46Z" fill="url(#cyan)" stroke="#d8f8ff" stroke-width="5"/>
+<path d="m306 201 37-52 37 26-37 52Z" fill="#c6d0d9" stroke="#687886" stroke-width="6"/>
+<path d="m338 159 32-48q14-22 34-12l21 12q13 8 4 23l-41 62Z" fill="url(#cyan)" stroke="#d8f8ff" stroke-width="6" stroke-linejoin="round"/>
+<path d="m355 158 54-40M363 169l57-42M373 181l57-42" stroke="#e8fbff" stroke-width="4" opacity=".9"/>
+</svg>
