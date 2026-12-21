@@ -2,21 +2,27 @@
   "interface": {
     "displayName": "Pilas 3D Forge",
     "shortDescription": "Conversational 3D modeling",
-    "longDescription": "Conversational 3D modeling workflow with component-first construction, PBR texturing, GLB delivery, and an experimental browser-based QA console. Source and QA prototype: https://github.com/josepilas/Pilas-3D-Forge. The static QA console is not embedded in ChatGPT.",
-    "developerName": "José Pilas",
-    "category": "Other",
+    "longDescription": "A ChatGPT-guided workflow for component-first 3D modeling, procedural geometry planning, PBR materials, texturing, GLB delivery, and quality review. The package also includes an experimental standalone browser QA console for inspecting GLB files locally with Three.js, three-mesh-bvh, and the Khronos glTF Validator. The console is not embedded in ChatGPT and does not perform automatic geometry repair. Actual asset generation and export depend on the execution tools available in the current ChatGPT environment. This skills-only project does not operate a proprietary application backend, user accounts, or a database.",
+    "developerName": "João Fabio Ribeiro Ferreira Cardoso",
+    "category": "Developer Tools",
     "capabilities": [],
     "defaultPrompt": [
-      "Create a detailed 3D asset from my description and deliver a GLB.",
-      "Build an editable 3D model with named components and PBR materials.",
-      "Inspect a GLB and report geometry or assembly issues."
-    ]
+      "Create a detailed 3D chair with separate, named components and realistic wood materials.",
+      "Build a product model with smooth geometry, PBR materials, and a GLB-ready scene.",
+      "Review this GLB for missing parts, disconnected components, and geometry issues."
+    ],
+    "websiteURL": "https://github.com/josepilas/Pilas-3D-Forge",
+    "supportURL": "https://github.com/josepilas/Pilas-3D-Forge/blob/main/SUPPORT.md",
+    "privacyPolicyURL": "https://github.com/josepilas/Pilas-3D-Forge/blob/main/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/josepilas/Pilas-3D-Forge/blob/main/TERMS.md",
+    "logo": "./assets/logo.svg",
+    "composerIcon": "./assets/logo.svg"
   },
   "name": "pilas-3d-forge",
-  "version": "0.5.0",
-  "description": "Conversational 3D modeling workflow with component-first construction, PBR texturing, GLB delivery, and an experimental browser-based QA console.",
+  "version": "0.6.0",
+  "description": "Conversational, component-first 3D modeling workflow for ChatGPT, with PBR texturing, GLB delivery, and experimental browser-based quality checks.",
   "author": {
-    "name": "José Pilas"
+    "name": "João Fabio Ribeiro Ferreira Cardoso"
   },
   "keywords": [
     "3d",
@@ -35,7 +41,5 @@
   ],
   "repository": "https://github.com/josepilas/Pilas-3D-Forge",
   "license": "MPL-2.0",
-  "skills": "./skills",
-  "logo": "assets/logo.png",
-  "composerIcon": "assets/logo.png"
+  "skills": "./skills"
 }
