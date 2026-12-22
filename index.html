@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#141519" />
+    <title>Pilas 3D Forge · Studio</title>
+    <link rel="icon" href="./assets/logo-ClzIT-7m.svg" />
+    <script type="module" crossorigin src="./assets/index-CVlqOvI7.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BmSLc81N.css">
+  </head>
+  <body>
+    <div id="studio">
+      <header>
+        <div class="brand">
+          <svg width="30" height="32" viewBox="0 0 32 34" fill="none">
+            <path d="M16 1 31 9.5 16 18 1 9.5Z" fill="#9ae5ff" />
+            <path d="M1 12l14 8v13L1 25Z" fill="#419fff" />
+            <path d="m17 20 14-8v6l-9 5v7l-5 3Z" fill="#586dff" /></svg
+          ><strong>Pilas <span>3D Forge</span></strong>
+        </div>
+        <button id="file" title="Projeto">
+          <i data-lucide="folder-open"></i><span id="name"></span><i data-lucide="chevron-down"></i>
+        </button>
+        <div class="spacer"></div>
+        <div class="row history">
+          <button id="undo" title="Desfazer (Ctrl Z)"><i data-lucide="undo-2"></i></button>
+          <button id="redo" title="Refazer (Ctrl Shift Z)"><i data-lucide="redo-2"></i></button>
+        </div>
+        <button id="qa" title="Verificar estrutura">
+          <i data-lucide="shield-check"></i><span>Verificar</span>
+        </button>
+        <button id="save" title="Salvar projeto editável (Ctrl S)">
+          <i data-lucide="save"></i><span>Salvar</span>
+        </button>
+        <button id="export" class="primary">
+          <i data-lucide="download"></i><span>Exportar</span><i data-lucide="chevron-down"></i>
+        </button>
+      </header>
+      <aside id="left">
+        <div class="panelTitle">
+          <i data-lucide="layers"></i>Cena <small id="count"></small>
+          <div class="spacer"></div>
+          <button id="add" class="accent" title="Adicionar (A)"><i data-lucide="plus"></i></button>
+        </div>
+        <label class="search"
+          ><i data-lucide="search"></i
+          ><input id="search" type="search" placeholder="Buscar na cena" aria-label="Buscar na cena"
+        /></label>
+        <div id="tree"></div>
+        <section class="library">
+          <div class="eyebrow">Cenas de exemplo</div>
+          <button id="rover">
+            <i data-lucide="bot"></i>Atlas · Explorador<i data-lucide="arrow-up-right"></i>
+          </button>
+          <button id="skeleton">
+            <i data-lucide="bone"></i>Esqueleto humano<i data-lucide="arrow-up-right"></i>
+          </button>
+          <button id="chair">
+            <i data-lucide="armchair"></i>Cadeira de madeira<i data-lucide="arrow-up-right"></i>
+          </button>
+          <button id="new">
+            <i data-lucide="file-plus-2"></i>Cena vazia<i data-lucide="arrow-up-right"></i>
+          </button>
+        </section>
+      </aside>
+      <main>
+        <div id="viewport"></div>
+        <div class="overlay">
+          <button id="leftToggle" title="Cena"><i data-lucide="panel-left"></i></button>
+          <button id="views" title="Vistas e câmeras">
+            <i data-lucide="video"></i><span>Perspectiva</span><i data-lucide="chevron-down"></i>
+          </button>
+          <div class="spacer"></div>
+          <div class="row">
+            <button id="ao" title="Oclusão de ambiente"><i data-lucide="aperture"></i></button>
+            <button id="grid" class="on" title="Grade"><i data-lucide="grid-3x3"></i></button>
+            <button id="wire" title="Aramado"><i data-lucide="box"></i></button>
+            <button id="frame" title="Enquadrar (F)"><i data-lucide="scan"></i></button>
+            <button id="png" title="Capturar imagem"><i data-lucide="camera"></i></button>
+          </div>
+          <button id="rightToggle" title="Propriedades"><i data-lucide="panel-right"></i></button>
+        </div>
+        <div id="toolbar">
+          <button data-mode="select" title="Selecionar (Q)" class="on">
+            <i data-lucide="mouse-pointer-2"></i>
+          </button>
+          <button data-mode="translate" title="Mover (W)"><i data-lucide="move"></i></button>
+          <button data-mode="rotate" title="Rotacionar (E)"><i data-lucide="rotate-3d"></i></button>
+          <button data-mode="scale" title="Redimensionar (R)"><i data-lucide="scaling"></i></button>
+          <hr />
+          <button id="quickAdd" title="Adicionar objeto (A)"><i data-lucide="plus"></i></button>
+        </div>
+        <div id="toast" role="status" hidden></div>
+        <form id="prompt">
+          <div class="row">
+            <i data-lucide="sparkles"></i
+            ><input
+              id="ask"
+              placeholder="Descreva uma edição para o GPT…"
+              aria-label="Pedido para a IA"
+              maxlength="8000"
+            /><button type="submit" id="send" title="Preparar pedido"><i data-lucide="arrow-up"></i></button>
+          </div>
+          <div class="row">
+            <button type="button" id="connect">
+              <span class="dot"></span><span id="mode">Conectar IA</span><i data-lucide="chevron-down"></i>
+            </button>
+            <div class="spacer"></div>
+            <button
+              type="button"
+              id="dsl"
+              title="Abrir o editor PL3F"
+              aria-haspopup="dialog"
+              aria-controls="dialog"
+            >
+              <svg
+                aria-hidden="true"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.9"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m6 8-4 4 4 4m12-8 4 4-4 4M14.5 4l-5 16" />
+              </svg>
+              PL3F
+            </button>
+            <button type="button" id="code" title="Executar comandos JSON" aria-label="Comandos">
+              <i data-lucide="braces"></i><span>Comandos</span>
+            </button>
+          </div>
+        </form>
+      </main>
+      <aside id="right">
+        <div class="panelTitle">
+          <i data-lucide="sliders-horizontal"></i>Propriedades
+          <div class="spacer"></div>
+          <button id="copy" title="Duplicar (Ctrl D)"><i data-lucide="copy"></i></button
+          ><button id="delete" title="Excluir (Delete)"><i data-lucide="trash-2"></i></button>
+        </div>
+        <div id="inspector"></div>
+      </aside>
+      <footer>
+        <i data-lucide="cloud-check"></i><span id="saved">Local</span>
+        <div class="spacer"></div>
+        <a target="_blank" id="credit" href="./anatomy/README.md">Écorché · CC BY-SA 4.0</a
+        ><span id="stats"></span><span>Metros</span><span id="rev">r0</span>
+      </footer>
+    </div>
+    <div id="menu" popover="auto"></div>
+    <dialog id="dialog"></dialog>
+  </body>
+</html>
