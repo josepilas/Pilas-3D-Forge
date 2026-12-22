@@ -1,6 +1,7 @@
 import { build } from 'esbuild'
 import { zipSync, strToU8 } from 'fflate'
 import { readFile, readdir, mkdir, writeFile, stat } from 'node:fs/promises'
+import { relative } from 'node:path'
 
 // Assemble from an allowlist. Never include local projects, logs, secrets,
 // browser profiles, test outputs or arbitrary files under the project root.
@@ -39,9 +40,12 @@ for (const path of ['mcp.json', '.mcp.json']) {
   config.mcpServers.pilas.args = ['${PLUGIN_ROOT}/bridge/server.mjs']
   put(path, JSON.stringify(config, null, 2))
 }
+const outdir = 'output/bundle'
 const result = await build({
-  entryPoints: ['bridge/server.ts', 'bridge/cli.ts'],
-  outdir: 'bridge',
+  entryPoints: ['bridge/server.ts', 'bridge/cli.ts', 'assistant/server.ts'],
+  outdir,
+  outbase: '.',
+  chunkNames: 'bridge/[name]-[hash]',
   outExtension: { '.js': '.mjs' },
   bundle: true,
   write: false,
@@ -55,7 +59,7 @@ const result = await build({
   legalComments: 'eof',
   banner: { js: "import {createRequire} from 'node:module';const require=createRequire(import.meta.url);" },
 })
-for (const file of result.outputFiles) put('bridge/' + file.path.split(/[\\/]/).pop(), file.contents)
+for (const file of result.outputFiles) put(relative(outdir, file.path).replaceAll('\\', '/'), file.contents)
 const deps = new Set()
 for (const input of Object.keys(result.metafile.inputs)) {
   const dir = input.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)?.[0]

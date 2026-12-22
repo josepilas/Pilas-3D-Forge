@@ -1,5 +1,7 @@
 # Optional GPT proposals in the editor
 
+With the extracted plugin ZIP, run `node assistant/server.mjs` from the plugin directory. The editor and server are already built. Steps 2, 3 and 5 below still apply. No API key is needed for MCP or the background CLI.
+
 This mode runs a local Node.js server for the built editor and sends individual requests to OpenAI. **API usage may incur charges.** Use `npm run dev` for local editing without this API endpoint. For an existing MCP client, see [live editor control](../bridge/README.md).
 
 1. Use Node.js 22.13 or later and run `npm ci` in the repository root.
@@ -21,3 +23,5 @@ The server binds only to `127.0.0.1`. Use a trusted computer. Other local softwa
 - The provider can propose one `propose_edits` call. Variable command shapes use `strict: false`. The server checks the returned summary and commands against the local schema. The editor still validates them against its current project and revision. An empty list can convey a clarification.
 - The server allows one active proposal and six requests per rolling minute. Each request allows 8,192 output tokens and 90 seconds upstream. Billing can still apply if the request times out, is rejected locally or the user skips the proposal. There are no automatic retries.
 - `node --import tsx --test tests/assistant.test.ts` runs with a local mock of the provider. It sends no paid requests.
+
+The optional GPT adapter can also return a proposed `.pl3f` program in `source` instead of a JSON command list. The editor opens it as a new draft and validates it against the active scene. The program only changes the scene when applied. A `scene` declaration replaces the current project. The same language is available through MCP and the background CLI without this adapter.

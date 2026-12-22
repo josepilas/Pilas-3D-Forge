@@ -1,0 +1,91 @@
+pilas 1
+scene "Giro · Azul petróleo e latão" background #b4ada4
+
+// A altura inclui o pedestal e a argola. A torção gira as duas nervuras de latão.
+param altura = 34cm range 25cm 50cm
+param torcao = 224deg range 150deg 270deg
+material esmalte color #086078 roughness 0.23 metalness 0.035
+material latao color #edb96b roughness 0.27 metalness 0.88
+material basalto color #232e34 texture marble repeat 2 roughness 0.43
+
+group giro name "Giro" {
+  lathe pe profile [[0,0],[69mm,0],[72mm,1mm],[75mm,4mm],[75mm,8mm],[74mm,9mm],[0,9mm]] segments 96 mat basalto
+  cylinder friso radius 74mm radiusTop 74mm height 2mm segments 96 mat latao
+  snap friso bottom to pe top
+  lathe pedestal profile [[0,0],[74mm,0],[75mm,1mm],[75mm,3mm],[74mm,5mm],[71mm,7mm],[61mm,8mm],[48mm,10mm],[0,10mm]] segments 96 mat basalto
+  snap pedestal bottom to friso top
+  lathe base profile [[0,0],[48mm,0],[47mm,1mm],[44mm,2mm],[42mm,4mm],[42mm,5mm],[0,5mm]] segments 96 mat latao
+  snap base bottom to pedestal top
+  measure apoio base max.y
+
+  // Um único perfil gera a porcelana e os dois filetes incrustados em suas bordas.
+  let h = $altura - $apoio - 12mm - 60mm
+  let passos = 56
+  repeat j 3 {
+    let segmentos = 64 / (1 + 3 * min(1,$j))
+    loft onda_$j segments $segmentos caps true mat latao {
+      repeat i ($passos+1) {
+        let t = $i / $passos
+        let u = $t^2 * (3 - 2*$t)
+        let arco = sin(180*$u)
+        let onda = sin(360*$u)
+        let x = 21mm * $onda
+        let z = 7mm * $arco
+        let a = -27deg + $torcao * $u
+        let rx = 37mm - 19mm*$u + 22mm*$arco + (36mm - 11mm*$u)*$onda^2
+        let rz = 26mm - 8mm*$u + 2mm*$arco + 14mm*$onda^2
+        if $j == 0 {
+          ring ($h*$t) [$rx,$rz] center [$x,$z] twist $a
+        }
+        if $j > 0 {
+          let lado = (2*$j - 3) * $rx
+          let fio = 1.3mm + 0.9mm*$arco
+          ring ($h*$t) [$fio,$fio] center [$x+$lado*cos($a),$z-$lado*sin($a)]
+        }
+      }
+    }
+    // Os centros dos anéis extremos já estão no eixo do pedestal.
+    snap onda_$j bottom to base top axes y
+  }
+  set onda_0 name "Corpo de porcelana" mat esmalte
+  set onda_1 name "Filete esquerdo"
+  set onda_2 name "Filete direito"
+
+  lathe coroa profile [[0,0],[20mm,0],[21mm,1mm],[21mm,3mm],[18mm,4mm],[17mm,6mm],[17mm,8mm],[19mm,10mm],[18mm,12mm],[0,12mm]] segments 96 mat latao
+  snap coroa bottom to onda_0 top axes y
+  torus argola radius 29mm tube 3.2mm segments 96 rotate [0,8,0] mat latao
+  snap argola bottom to coroa top offset [0,-4.4mm,0]
+}
+
+measure total giro size.y
+measure largura giro size.x
+assert abs($total-$altura) < 0.01mm "Altura final fora da medida solicitada"
+assembly escultura tolerance 0.1mm
+require pe grounded
+require friso grounded
+require pedestal grounded
+require base grounded
+require coroa grounded
+require argola grounded
+ground pe
+rests friso pe
+rests pedestal friso
+rests base pedestal
+within base pedestal faces x+,x-,z+,z-
+repeat k 3 {
+  require onda_$k grounded
+  rests onda_$k base
+  if $k > 0 { attach onda_$k onda_0 }
+}
+rests coroa onda_0
+attach argola coroa
+clearance argola onda_0 min 7mm
+
+// Luz principal quente, recorte frio e preenchimento frontal.
+let alvo = 0.47 * $total
+directional principal at [-2,4,3] target [0,$alvo,0] color #fff2df intensity 2.7
+directional recorte at [2,2,-3] target [0,$alvo,0] color #c2e7ff intensity 3.4
+directional rebatedor at [3,0.8,2] target [0,$alvo,0] color #fff5e7 intensity 0.8
+camera hero at [0.90*$total,0.86*$total,2.17*$total] target [0,$alvo,0] fov 30
+view hero
+select none

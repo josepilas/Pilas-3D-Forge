@@ -7,6 +7,7 @@ import { CallToolResultSchema } from '@modelcontextprotocol/sdk/types.js'
 import { WebSocket } from 'ws'
 import { connectBridge, type Request } from '../src/bridge.ts'
 import { Engine } from '../src/core.ts'
+import { submitProgram } from '../src/dsl-source.ts'
 
 test('invalid pairing codes do not open a socket', () => {
   const noop = async () => {}
@@ -35,7 +36,10 @@ test('stdio MCP → authenticated editor → text and image results', { timeout:
     return code
   }
   const tools = (await client.listTools()).tools.map((tool) => tool.name)
-  assert.ok(tools.includes('forge_apply') && tools.includes('forge_capture'))
+  assert.ok(tools.includes('forge_apply') && tools.includes('forge_capture') && tools.includes('forge_dsl'))
+  const help = (await call('dsl_help')).content[0]
+  assert.equal(help.type, 'text')
+  assert.match(help.text, /pilas 1/)
   assert.equal((await call('inspect')).isError, true)
   const stale = await pair()
   const code = await pair()
@@ -69,6 +73,8 @@ test('stdio MCP → authenticated editor → text and image results', { timeout:
   async function dispatch(request: Request) {
     requests.push(request)
     if (request.action === 'capture') return 'data:image/png;base64,' + png
+    if (request.action === 'dsl')
+      return submitProgram(engine, request.source, request.revision, request.dryRun, request.parameters)
     if (request.action === 'apply') engine.apply(request.commands, request.revision)
     if (request.action === 'inspect') {
       const nodes = engine.project.nodes.map(({ id }) => ({ id })).reverse()
@@ -126,6 +132,27 @@ test('stdio MCP → authenticated editor → text and image results', { timeout:
   assert.equal((await call('verify', { spec: { ...spec, components: [{ id: 'other' }] } })).isError, true)
   await call('verify', { spec })
   assert.deepEqual(requests.at(-1), { action: 'verify', spec })
+  const program = {
+    revision: engine.revision,
+    source: 'pilas 1; set base color #446688; move base by [1,0,0]',
+  }
+  const before = engine.project
+  const count = requests.length
+  assert.equal((await call('dsl', { source: program.source })).isError, true)
+  assert.equal((await call('dsl', { ...program, source: 'x'.repeat(262145) })).isError, true)
+  assert.equal((await call('dsl', { ...program, dryRun: 'true' })).isError, true)
+  assert.equal(requests.length, count)
+  const preview = await call('dsl', { ...program, dryRun: true })
+  assert.ok(!preview.isError)
+  assert.deepEqual(requests.at(-1), { action: 'dsl', ...program, dryRun: true })
+  assert.equal(engine.project, before)
+  assert.equal(engine.revision, program.revision)
+  assert.ok(!(await call('dsl', program)).isError)
+  assert.equal(engine.revision, program.revision + 1)
+  assert.deepEqual(engine.project.nodes[0].position, [1, 0, 0])
+  assert.equal(engine.project.nodes[0].material?.color, '#446688')
+  assert.equal((await call('dsl', program)).isError, true)
+  assert.equal(engine.revision, program.revision + 1)
   disconnect()
   await denied(code)
   assert.equal((await call('inspect')).isError, true)

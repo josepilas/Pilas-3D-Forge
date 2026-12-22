@@ -28,6 +28,47 @@ Try “Start a chair, give its seat a matte blue finish, check the supports, sho
 
 Each delivery creates a fresh `pilas-*` directory under `PILAS_OUTPUT_DIR` or the system temporary directory. The tool returns paths to `qa.json`, `scene.pilas.json`, `preview.png`, any applicable credits and, on successful export, `model.glb`. A failed assembly returns a null model path. Repair the scene, verify and deliver again. A warning or incomplete result can still include a GLB. Explain any missing checks. Local paths refer to the machine running the bridge. Use host file-sharing tools to return the actual artifacts where available.
 
+## Model with PL3F v1
+
+Use `param h = 100mm range 40mm 160mm` for a configurable height. An MCP call or CLI JSON job can supply `"parameters":{"h":0.12}` together with the source. The compiler reports parameter defaults after overrides, ranges and measured world dimensions. Apply the same overrides after a dry run. Prefer `snap` for initial alignment and verify actual surface contacts independently.
+
+The CLI and `forge_deliver` also return a `source` path to `scene.pl3f` when a replay from an empty scene reproduces the exact project. Compatible DSL patches are combined automatically. For preset-dependent edits, imported assets, external assembly overrides or edits that cannot be combined, `source` can be null. Use the packed project to resume work in those cases. A preview-only view override does not change the source.
+
+Use `forge_dsl_help` to read the [language reference](../skills/3d-modeling/references/pl3f.md) directly through MCP. Use `forge_dsl` in either a background session or a paired editor. A program begins with `pilas 1`. A `scene` declaration immediately after the header replaces the project. Omit that declaration to edit the current project. Separate statements with newlines or semicolons. Use `//` for comments. The example builds a sphere resting on an oak base, with a camera, light and two assembly checks.
+
+```text
+pilas 1
+scene "Display" background #232833
+let h = 100mm
+material oak color #f2c194 texture oak
+box base size [0.6,$h,0.6] bevel 8mm at [0,0.05,0] mat oak
+sphere orb radius 0.1 at [0,0.2,0] color #abc123
+directional key at [3,5,4] target [0,0,0] intensity 2
+camera hero at [0.7,0.5,1] target [0,0.12,0] fov 38
+view hero
+require base
+require orb
+ground base tolerance 1mm
+rests orb base gap 1mm
+```
+
+1. Call `forge_start({"preset":"empty"})` for a new background model. Obtain the current revision from `forge_inspect({})`.
+2. Call `forge_dsl` with the full program in `source`, that `revision` and `dryRun:true`. Inspect the proposed mode, node count, IDs and view. A dry run leaves the scene, camera and history unchanged.
+3. Commit by sending the same program and revision with `dryRun:false`. One successful program creates one undo step. On a revision conflict inspect the current scene again.
+4. Use `forge_capture({})` and `forge_verify({})` to review the actual result. A dry run alone does not check rendered geometry. For a background delivery pass the returned revision and view to `forge_deliver`.
+
+To move and recolor the sphere later, send an edit like this to `forge_dsl`, substituting the actual revision.
+
+```json
+{
+  "revision": 1,
+  "source": "pilas 1; move orb by [0.05,0,0]; set orb color #217e95",
+  "dryRun": true
+}
+```
+
+Save the UTF-8 program as `display.pl3f`. The CLI starts with an empty scene and uses the view requested by the program. In a built checkout run `npm run forge -- display.pl3f outputDir`. In the extracted plugin run `node bridge/cli.mjs display.pl3f outputDir`. For a JSON job, supply `source` instead of `commands`. You can choose a starting `preset` or saved `project`, supply a delivery `spec` and override the program's view with `view`. The maximum source length is 262,144 characters. Keep the `.pl3f` source for future program changes and the exported `scene.pilas.json` for reopening the editable scene.
+
 ## Pair a visible editor
 
 Run the browser and client on the same machine. Start a fresh MCP process if you already started a background job. Pairing grants access to the visible scene, viewport pixels and edit history controls.
@@ -53,6 +94,7 @@ Run the browser and client on the same machine. Start a fresh MCP process if you
 | `forge_select` | `id` or null | Select one node or clear the selection |
 | `forge_focus` | `id` or null | Frame one node or the scene |
 | `forge_apply` | `revision`, `commands` | Apply one atomic batch of 1–128 validated edits |
+| `forge_dsl` | `revision`, `source`, optional `dryRun` | Validate or commit one Pilas program |
 | `forge_undo`, `forge_redo` | `revision` | Move one step in the shared history |
 
 For large projects, inspect with `{"compact":true,"limit":20}`. Read the next page by passing `page.nextOffset` as `offset` until it is null. Restart if the revision changes between pages. Use `{"id":"base"}` to inspect full properties of one node. The bridge filters the reply before forwarding it to the MCP client. The editor still supplies the complete scene to the local bridge.

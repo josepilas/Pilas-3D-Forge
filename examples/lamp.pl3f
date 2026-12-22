@@ -1,0 +1,72 @@
+pilas 1
+// Maré · brass reading lamp. The shade is an indexed open surface.
+scene "Maré" background #202832
+let n = 48
+let h = 0.34
+let step = 360 / $n
+assert $n >= 12 "Raise the shade resolution"
+assert ($n%2) == 0 "Pleats need an even number of sides"
+
+material brass color #c98b46 metalness 0.88 roughness 0.31 texture brushed
+material charcoal color #27313b roughness 0.42 metalness 0.38
+material linen color #fed4a2 emissive #5b3516 texture weave repeat 3 roughness 0.89
+
+lathe foot profile [[0,0],[112mm,0],[116mm,3mm],[116mm,11mm],[112mm,15mm],[0,15mm]] segments 96 mat charcoal
+cylinder trim radius 108mm radiusTop 108mm height 3mm at [0,16.5mm,0] mat brass segments 80
+lathe plinth profile [[0,18mm],[105mm,18mm],[102mm,22mm],[52mm,27mm],[27mm,33mm],[24mm,43mm],[0,43mm]] segments 80 mat charcoal
+cylinder stem radius 9mm radiusTop 9mm height ($h-43mm) at [0,($h+43mm)/2,0] mat brass
+cylinder socket radius 18mm radiusTop 18mm height 48mm at [0,$h+24mm,0] mat charcoal
+sphere bulb radius 37mm at [0,$h+78mm,0] color #ffebbe emissive #fff1bf
+
+group shade at [0,300mm,0] {
+  mesh pleats mat linen {
+    // Duplicate the first edge at U=1 so the weave wraps without stretching.
+    repeat i ($n+1) {
+      let a = $step * ($i%$n)
+      let r = 178mm + ($i%2)*9mm
+      v [$r*cos($a),0,$r*sin($a)] uv [$i/$n,0]
+      v [$r*0.66*cos($a),215mm,$r*0.66*sin($a)] uv [$i/$n,1]
+    }
+    repeat j $n {
+      let k = 2 * $j
+      let next = $k + 2
+      quad [$k,$k+1,$next+1,$next]
+    }
+  }
+  torus lower radius 183mm tube 5mm rotate [90,0,0] segments 96 mat brass
+  torus upper radius 121mm tube 4mm at [0,215mm,0] rotate [90,0,0] segments 96 mat brass
+  repeat arm 3 {
+    let a = $arm*120
+    tube rib_$arm path [[0,57mm,0],[68mm*cos($a),33mm,68mm*sin($a)],[183mm*cos($a),0,183mm*sin($a)]] radius 2mm mat brass
+  }
+}
+point warm at [0,265mm,0] color #ffba70 intensity 0.22 distance 0.5
+directional main at [3,5,4] intensity 2.4
+directional rim at [-2,3,-4] intensity 2 color #b9d5ff
+camera hero at [0.53,0.48,1.04] target [0,0.253,0] fov 31
+view hero
+
+assembly lamp tolerance 1mm
+require foot grounded
+require trim grounded
+require plinth grounded
+require stem grounded
+require socket grounded
+require bulb grounded
+require pleats
+require lower
+require upper
+ground foot
+rests trim foot
+rests plinth trim
+rests stem plinth
+rests socket stem
+attach bulb socket gap 1mm
+attach lower pleats gap 1mm
+attach upper pleats gap 1mm
+repeat i 3 {
+  require rib_$i grounded
+  attach rib_$i socket gap 1mm
+  attach rib_$i lower gap 1mm
+}
+select stem

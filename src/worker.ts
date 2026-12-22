@@ -1,5 +1,6 @@
 // The hidden renderer has no autosave, chat integration, pairing or UI state.
 import { Engine, commandJsonSchema } from './core'
+import { submitProgram, standaloneSource } from './dsl-source'
 import { Viewport } from './viewport'
 import { checkAssets, pack, unpack } from './assets'
 import { inspectExport } from './report'
@@ -23,6 +24,7 @@ export type Delivery = {
   report: ReturnType<Viewport['verify']>
   preview: string
   model?: string
+  source?: string
   project: ReturnType<typeof pack>
 }
 const v = new Viewport(
@@ -62,6 +64,15 @@ async function run(r: WorkerRequest) {
   if (!e) throw Error('Start an isolated scene with forge_start first.')
   if ('revision' in r && r.revision !== e.revision) throw Error('Stale revision. Inspect before retrying.')
   switch (r.action) {
+    case 'dsl': {
+      const first = !v.inspect().triangles
+      const result = submitProgram(e, r.source, r.revision, r.dryRun, r.parameters)
+      if (!result.dryRun) {
+        if (result.view) v.view(result.view)
+        else if (result.mode === 'replace' || first) v.view('perspective')
+      }
+      return result
+    }
     case 'apply': {
       const first = !v.inspect().triangles
       e.apply(r.commands, r.revision)
@@ -100,7 +111,8 @@ async function run(r: WorkerRequest) {
       const result: Delivery = {
         revision: e.revision,
         report,
-        preview: v.capture(r.view ?? 'perspective'),
+        preview: v.capture(r.view),
+        source: standaloneSource(project),
         project: pack(project),
       }
       if (report.overall_status !== 'FAIL') result.model = encode(bytes)

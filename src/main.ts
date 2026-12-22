@@ -1,4 +1,7 @@
 import './style.css'
+import { setupDSL } from './dsl-panel'
+import type { DslResult } from './dsl'
+import { submitProgram, standaloneSource } from './dsl-source'
 import { chair } from './chair'
 import { showReport, inspectExport } from './report'
 import { Engine, commandJsonSchema, makeNode, type Kind, type Project, type ForgeNode } from './core'
@@ -37,6 +40,7 @@ const namedViews: Record<string, string> = {
   side: 'Lateral',
   top: 'Superior',
   back: 'Traseira',
+  bottom: 'Inferior',
 }
 const viewText = document.querySelector('#views span')!
 const find = (id: string | null) => engine.project.nodes.find((n) => n.id === id)
@@ -181,8 +185,24 @@ function update(id: string, patch: object) {
     throw e
   }
 }
+function afterDSL(result: DslResult) {
+  if (result.mode === 'replace') {
+    search.value = ''
+    opened.clear()
+    mode('select')
+  }
+  if (result.view) show(result.view)
+  else if (result.mode === 'replace') show('perspective')
+  changed()
+}
+
 async function handle(r: Request): Promise<unknown> {
   switch (r.action) {
+    case 'dsl': {
+      const result = submitProgram(engine, r.source, r.revision, r.dryRun, r.parameters)
+      if (!result.dryRun) afterDSL(result)
+      return result
+    }
     case 'inspect':
       return {
         revision: engine.revision,
@@ -401,6 +421,14 @@ function bind() {
     menu('file', [
       ['Nova cena', 'file-plus-2', () => replace(empty())],
       ['Abrir projeto JSON', 'folder-open', open],
+      [
+        'Abrir código PL3F',
+        'braces',
+        () => {
+          $('dsl').click()
+          $('dsl-open').click()
+        },
+      ],
       ['Importar GLB', 'package', () => add('model')],
       ['Renomear projeto', 'pencil', rename],
       ['Salvar projeto', 'save', save],
@@ -414,6 +442,18 @@ function bind() {
   click('export', () =>
     menu('export', [
       ['Modelo 3D · GLB', 'box', exportModel],
+      [
+        'Código da cena · PL3F',
+        'braces',
+        () => {
+          const source = standaloneSource(engine.project)
+          if (!source)
+            throw Error(
+              'Sem código PL3F independente para esta revisão. Salve o projeto completo ou um rascunho pelo editor PL3F.',
+            )
+          download('scene.pl3f', new Blob([source], { type: 'text/plain;charset=utf-8' }))
+        },
+      ],
       ['Imagem · PNG', 'image', image],
       ['Projeto · JSON', 'file-json', save],
     ]),
@@ -475,7 +515,8 @@ function bind() {
     if (!ctrl && !event.altKey && k.length === 1 && 'qwer'.includes(k))
       document.querySelectorAll<HTMLButtonElement>('[data-mode]')['qwer'.indexOf(k)].click()
   })
-  setupAI(engine, viewport, handle)
+  const reviewDSL = setupDSL(engine, afterDSL)
+  setupAI(engine, viewport, handle, reviewDSL)
 }
 
 async function start() {

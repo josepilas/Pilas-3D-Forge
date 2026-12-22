@@ -19,7 +19,7 @@
     "composerIcon": "./assets/logo.svg"
   },
   "name": "pilas-3d-forge",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Create, inspect and deliver editable 3D scenes from conversation with a background renderer, component-level editing and assembly checks.",
   "author": {
     "name": "João Fabio Ribeiro Ferreira Cardoso"

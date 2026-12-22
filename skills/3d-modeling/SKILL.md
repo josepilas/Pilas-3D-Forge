@@ -1,6 +1,6 @@
 ---
 name: 3d-modeling
-description: Build, edit, inspect and deliver 3D models from natural-language requests. Use for procedural geometry, assemblies, anatomy, cameras, lights, PBR materials, scene QA and GLB/glTF export.
+description: Build, edit, inspect and deliver 3D models from natural-language requests. Use for Pilas DSL (.pl3f), editable Studio projects (.pilas.json), procedural geometry, assemblies, anatomy, cameras, lights, PBR materials, scene QA and GLB/glTF export.
 ---
 
 # Pilas 3D Forge — advanced conversational 3D modeling
@@ -9,16 +9,22 @@ The user interacts through natural conversation. The agent owns interpretation, 
 
 ## From a prompt to a finished asset
 
-For a model request, construct and verify the actual asset during this turn. Read [the Studio protocol](references/studio-protocol.md) for the commands, assembly specification, complete job example and regression checks. Choose a path supported by the host.
+For a model request, construct and verify the actual asset during this turn. **Prefer [Pilas DSL v1](references/pl3f.md) for new scenes.** Write a UTF-8 `.pl3f` program with reusable dimensions, stable IDs, materials, cameras, lights and assembly requirements. Consult [the Studio protocol](references/studio-protocol.md) for a minimal job, execution paths, troubleshooting and regression checks.
 
-1. **Direct MCP generation.** Use `forge_start` for a fresh isolated scene. Inspect, edit, capture, verify, repair and call `forge_deliver`. Continue the current scene for follow-up edits. Replacing an existing session requires its revision. Preserve the current model first.
-2. **Local execution.** If the host provides a shell and files, create a job JSON and run the CLI yourself. In an extracted plugin package use `node bridge/cli.mjs job.json outputDir`. The package includes the build and dependencies. Skip `npm ci` and compilation. In a trusted source checkout, build when needed and run `npm run forge -- job.json outputDir`. Inspect the resulting image, files and QA report. Refine the job and generate a fresh revision if necessary.
+1. **Direct MCP generation.** Call `forge_start` for a fresh isolated scene. Inspect its revision, send the program text to `forge_dsl` with `dryRun:true`, then commit the checked source with `dryRun:false` at the same revision. Capture, verify and repair before calling `forge_deliver`. Pass the latest revision and intended view. Use `forge_apply` for structured JSON edits when appropriate.
+2. **Local execution.** Run the CLI yourself when the host provides a shell and files. In an extracted plugin package use `node bridge/cli.mjs scene.pl3f outputDir`. The package includes the build and dependencies. Skip `npm ci` and compilation. In a trusted source checkout, build when needed and run `npm run forge -- scene.pl3f outputDir`. For a preset or saved project, supply a JSON job containing the program in `source`. Inspect the resulting image, files and QA report. Refine the program and generate a fresh revision if necessary.
 3. **Live collaboration.** Reserve `forge_pairing` for a user who specifically wants the agent to control an open editor. Normal model generation needs no pairing, visible editor, extra API key or manual transfer of commands. Never make the user open a page, run a command or supply a key to complete a task you can execute directly.
 4. **Limited host.** Use another authorized creation or export tool if available. If execution or artifact transfer is genuinely unavailable, identify the missing capability and provide the most useful deliverable possible, such as a complete declarative job. Label it as unexecuted. Never invent a file, link, capture or validation result.
 
-The package supplies source code and agent instructions. Host integrations determine which tools can run and which files can be returned. The optional GPT API endpoint in the interactive editor is independent of direct generation. Do not send the user's project to another model service as a setup step.
+Start every program with `pilas 1`. A second statement beginning with `scene` replaces the scene. **For follow-up edits, omit that declaration**, inspect the active IDs and submit just the change. Preserve work before replacing an existing session. After a timeout or stale revision, inspect the actual scene before retrying. A dry run checks the proposed transaction. Only a committed and rendered scene can supply visual or assembly evidence.
+
+Host integrations determine which tools can run and which files can be returned. The optional GPT API endpoint in the interactive editor is independent of direct generation. Do not send the user's project to another model service as a setup step.
+
+Return the actual GLB as the primary artifact. Include the verified `.pl3f` when the delivery provides a `source` path. A null path means the renderer could not reproduce this project from a standalone program. Preserve the editable project and any dependent scripts in that case.
 
 ## Core modeling principles
+
+For variations use `param` with useful limits and inspect the returned values and measurements. Define repeated subassemblies with `part` and `place`. Use `loft` to form sections of changing radii and twist. Use `measure` and `snap` for world-space placement, then check surface contact independently. See the [adjustable chair](../../examples/chair.pl3f) and [twisted ceramic sculpture](../../examples/twist.pl3f).
 
 1. Build editable, named components rather than one anonymous mesh.
 2. Prefer parametric/CAD construction for dimensioned hard-surface objects.
@@ -48,7 +54,7 @@ Use Studio's base color, metalness, roughness, emissive color, opacity and textu
 
 ### 5. Assembly and scene metadata
 
-Keep design intent independent of the generated geometry. Write a Studio `spec` with expected component IDs, roles and relationships before editing. Preserve it across repairs and retain it with the editable project. Use `ground_contact`, `supports`, `rests_on`, `attached_to`, `clearance_from` and `within_bounds`. For a chair, declare every leg, rail, post and backrest separately. Test ground contact, paths to the floor, both ends of each rail and any forbidden protrusions. Document intentional gaps and moving joints separately. Never drop an expected part or relax a tolerance simply to obtain a passing report.
+Keep design intent independent of the generated geometry. Declare expected components and constraints in the program using statements such as `require`, `ground` and `rests`, or provide a Studio `spec` with expected IDs, roles and relationships. Preserve it across repairs and retain it with the editable project. The JSON relationships include `ground_contact`, `supports`, `rests_on`, `attached_to`, `clearance_from` and `within_bounds`. For a chair, declare every leg, rail, post and backrest separately. Test ground contact, paths to the floor, both ends of each rail and any forbidden protrusions. Document intentional gaps and moving joints separately. Never drop an expected part or relax a tolerance simply to obtain a passing report.
 
 ## Quality Assurance Engine (mandatory before delivery)
 
@@ -124,10 +130,13 @@ Every finding should identify the affected component where possible. Keep raw to
 
 ## GLB delivery
 
+Retain the final `.pl3f` source separately when creating a model with the DSL. Include it in the delivery when file tools allow. Keep the editable `scene.pilas.json` as well. If an edit program depends on an earlier project or preset, identify its starting scene so it can be reproduced. Keep the source consistent with the delivered revision.
+
 Before delivery, confirm the exact exported file exists, reopens, contains expected nodes and meshes, has finite transforms and attributes, preserves required materials and embedded images, and passes applicable validators. Use the host's file tools to return the actual GLB, an inline PNG preview, editable project JSON and QA report as applicable. A server-local path alone may be inaccessible to the user. Include relevant attribution, especially the skeletal mesh notices in `dist/anatomy/` for anatomy derivatives. Briefly state dimensions, component summary, materials, QA outcome, warnings and checks not performed. Never claim “fully validated” when a required check was unavailable.
 
 ## Related references
 
+- [Pilas DSL v1](references/pl3f.md) covers `.pl3f` syntax and supported statements.
 - `references/studio-protocol.md`: direct MCP and CLI generation, tools, examples and assembly checks.
 - `references/geometry-playbook.md`: repeatable construction patterns.
 - `references/v2-roadmap.md`: geometry, mesh, neural, texture, and service roadmap.

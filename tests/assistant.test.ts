@@ -115,3 +115,15 @@ test('rejects invalid or incomplete tool results, redacts provider errors and do
     assert.equal(replies.length, 3 - i)
   }
 })
+test('GPT can propose declarative .pl3f for review, rejects mixed formats and non-DSL source', async (t) => {
+  const program = { summary: 'Create a sphere', source: '// Test\npilas 1\nsphere orb radius 15cm' }
+  const replies = [
+    reply(program),
+    reply({ ...program, commands: [] }),
+    reply({ ...program, source: 'alert(1)' }),
+  ]
+  const { post } = await fixture(t, async () => replies.shift()!)
+  assert.deepEqual(await (await post()).json(), program)
+  assert.equal((await post()).status, 502)
+  assert.equal((await post()).status, 502)
+})

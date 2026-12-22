@@ -96,6 +96,7 @@ export class HiddenStudio {
       JSON.stringify({ revision: data.revision, ...data.report }, null, 2),
     )
     const project = await write('scene.pilas.json', JSON.stringify(data.project))
+    const source = data.source ? await write('scene.pl3f', data.source) : null
     const preview = await write('preview.png', Buffer.from(data.preview.split(',')[1], 'base64'))
     const model = data.model ? await write('model.glb', Buffer.from(data.model, 'base64')) : null
     const credits: string[] = []
@@ -110,6 +111,7 @@ export class HiddenStudio {
       model,
       preview,
       project,
+      source,
       report,
       credits,
       revision: data.revision,

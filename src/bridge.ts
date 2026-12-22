@@ -4,6 +4,7 @@ export type Request =
   | { action: 'schema' }
   | { action: 'capture'; view?: string }
   | { action: 'apply'; revision: number; commands: unknown[] }
+  | { action: 'dsl'; source: string; revision: number; dryRun?: boolean; parameters?: Record<string, number> }
   | { action: 'undo' | 'redo'; revision: number }
   | { action: 'select' | 'focus'; id: string | null }
   | { action: 'view'; view: string }

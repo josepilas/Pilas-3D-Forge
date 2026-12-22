@@ -1,0 +1,92 @@
+pilas 1
+scene "Lina • Poltrona de nogueira" background #202733
+// Dimensions in meters. Four tapered, splayed legs share one definition.
+param largura = 520mm range 440mm 680mm
+param altura = 390mm range 340mm 440mm
+param almofada = 1 range 0 1
+assert $almofada == round($almofada) "Use 0 or 1 for almofada"
+let x = $largura / 2 - 50mm
+let z = 186mm
+let topo = $altura + 34mm
+let vao = 2*$x - 46mm
+assembly chair tolerance 1mm
+
+material walnut color #88654a texture oak roughness .45 metalness 0
+material fabric color #20736d texture weave repeat 4 roughness .92 metalness 0
+material trim color #e0ae5c metalness .88 roughness .29 texture brushed
+
+box seat size [$largura,34mm,460mm] at [0,$altura+17mm,0] bevel 13mm mat walnut name "Estrutura do assento"
+require seat role seat grounded
+if $almofada == 1 {
+  box cushion size [$largura-30mm,69mm,376mm] at [0,0,26mm] bevel 34mm mat fabric name "Almofada de linho"
+  snap cushion bottom to seat top axes y
+  require cushion grounded
+  rests cushion seat
+  within cushion seat faces x-,x+,z-,z+
+}
+
+part perna sx sz {
+  loft @-leg segments 40 caps true mat walnut {
+    ring 0 [15mm,15mm] center [16mm*$sx,16mm*$sz]
+    ring 4mm [16mm,16mm] center [16mm*$sx,16mm*$sz]
+    ring ($altura-96mm) [23mm,23mm]
+    ring $altura [23mm,23mm]
+  }
+  require @-leg role support_leg grounded
+  ground @-leg
+  supports @-leg seat
+  within @-leg seat faces x-,x+,z-,z+,y+
+}
+repeat i 4 {
+  let sx = 2*($i%2)-1
+  let sz = 2*floor($i/2)-1
+  place perna as p$i with [$sx,$sz] at [$sx*$x,0,$sz*$z]
+}
+
+part encosto {
+  box @-post size [46mm,370mm,46mm] bevel 9mm mat walnut
+  snap @-post bottom to seat top axes y
+  cylinder @-cap radius 18mm radiusTop 18mm height 4mm mat trim segments 48
+  snap @-cap bottom to @-post top
+  require @-post grounded
+  require @-cap grounded
+  rests @-post seat
+  rests @-cap @-post
+}
+repeat j 2 {
+  let s = 2*$j - 1
+  let a = 2*$j
+  let b = $a + 1
+  let c = $j + 2
+  place encosto as side$j at [$s*$x,0,-$z]
+  box cross$j size [$vao,52mm,22mm] at [0,$altura-42mm,$s*$z] bevel 4mm mat walnut
+  box rail$j size [22mm,52mm,2*$z-46mm] at [$s*$x,$altura-42mm,0] bevel 4mm mat walnut
+  require cross$j grounded
+  require rail$j grounded
+  attach cross$j p$a-leg
+  attach cross$j p$b-leg
+  attach rail$j p$j-leg
+  attach rail$j p$c-leg
+  within cross$j p$a-leg faces x-
+  within cross$j p$b-leg faces x+
+  within rail$j p$j-leg faces z-
+  within rail$j p$c-leg faces z+
+}
+
+box back size [$vao,184mm,62mm] at [0,$topo+267mm,-$z] bevel 29mm mat fabric name "Encosto estofado"
+box spine size [$vao,27mm,24mm] at [0,$topo+133mm,-$z] bevel 7mm mat walnut
+require back role backrest grounded
+require spine grounded
+repeat j 2 {
+  attach back side$j-post
+  attach spine side$j-post
+}
+within back side0-post faces x-
+within back side1-post faces x+
+measure alturaFinal side0 max.y
+measure larguraFinal seat size.x
+assert abs($larguraFinal-$largura) < 0.01mm
+directional main at [3,5,4] color #ffedd8 intensity 2.1
+directional edge at [-3,3,-3] color #d6e6ff intensity 2.2
+camera hero at [.93,.99,1.58] target [0,$alturaFinal*.46,0] fov 35
+view hero

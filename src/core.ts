@@ -3,7 +3,7 @@ import { assemblySchema } from './spec'
 
 // One wire format for manual edits, imported JSON and agent tools. Nothing here
 // depends on Three.js, the DOM or the transport used to submit a transaction.
-const kinds = z.enum([
+export const kinds = z.enum([
   'box',
   'sphere',
   'cylinder',
@@ -36,7 +36,7 @@ export type Vec3 = z.infer<typeof vec3>
 const degrees = z.number().min(-36000).max(36000)
 const scale = z.number().min(0.0001).max(1000)
 
-const material = z.strictObject({
+export const material = z.strictObject({
   color,
   metalness: unit,
   roughness: unit,
@@ -419,7 +419,8 @@ function subtree(nodes: ForgeNode[], id: string) {
   return ids
 }
 
-function execute(draft: Project, command: Command, selected: string | null) {
+// Shared by the JSON and Pilas front ends. Only run validated commands on an isolated draft.
+export function executeDraft(draft: Project, command: Command, selected: string | null) {
   if (command.op === 'scene') {
     draft.name = command.name ?? draft.name
     draft.background = command.background ?? draft.background
@@ -534,7 +535,7 @@ export class Engine {
     const draft = { ...this.project, nodes: [...this.project.nodes] }
     let selected = this.selected
     for (const command of batch) {
-      selected = execute(draft, command, selected)
+      selected = executeDraft(draft, command, selected)
       if (draft.nodes.length > 1024) throw new Error('Limit: 1024 nodes')
     }
     // Stop oversized mesh duplications before parsing (and copying) buffers.
@@ -548,8 +549,12 @@ export class Engine {
     this.#commit(next)
   }
 
-  replace(project: unknown) {
-    this.#commit(snapshot(project))
+  replace(project: unknown, selected: string | null = null) {
+    const next = snapshot(project)
+    if (selected !== null && !next.project.nodes.some((n) => n.id === selected))
+      throw new Error(`Unknown node: ${selected}`)
+    next.selected = selected
+    this.#commit(next)
   }
 
   #commit(next: Snapshot) {

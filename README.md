@@ -1,5 +1,7 @@
 # Pilas 3D Forge
 
+**[Open the 3D editor](https://josepilas.github.io/Pilas-3D-Forge/)** · [PL3F language reference](skills/3d-modeling/references/pl3f.md) · [Background generation](bridge/README.md)
+
 <img src="./assets/logo.svg" width="88" alt="Pilas 3D Forge">
 
 **A 3D studio for people and AI agents.** Build an editable scene from a conversation, inspect it from several angles, change individual components and check the exported GLB. Studio runs in a browser. A local agent can also drive the same engine without opening an editor window.
@@ -11,6 +13,16 @@ An agent with execution tools can turn that request into a job, render the resul
 ![Studio with the editable Écorché skeleton, scene hierarchy and camera controls](./assets/studio.png)
 
 [Generate a GLB in the background](#generate-a-glb-without-a-visible-editor) · [MCP tools](bridge/README.md) · [Anatomy asset credits](public/anatomy/README.md)
+
+## PL3F v1
+
+Open **PL3F** in the editor, choose [chair.pl3f](examples/chair.pl3f) and press **Validar**. Change the width with `largura`, use **Recalcular** and check the measured dimensions before applying. The chair uses reusable legs, conditional upholstery and explicit support checks. [twist.pl3f](examples/twist.pl3f) builds a sculpture from 57 elliptical sections per loft.
+
+Describe a scene in a UTF-8 `.pl3f` file. The language supports parameterized construction, local edits, indexed mesh buffers, materials, lights, camera views and assembly requirements. Read the [language guide](skills/3d-modeling/references/pl3f.md) or request `forge_dsl_help` through MCP. See the [lamp](examples/lamp.pl3f) and [pavilion](examples/pavilion.pl3f) examples.
+
+After installing and building, run `npm run forge -- examples/lamp.pl3f output`. The same program runs in the editor, through the `forge_dsl` MCP tool or through the packaged CLI. Use `pilas 1` as the first statement. Include `scene "Name"` immediately after the header to replace the scene or omit it to edit an existing one. Validate first. Each application is a single undo step.
+
+Keep the source file to edit formulas and the JSON project to reopen the compiled scene. **Exportar → Código da cena · PL3F** and the background delivery provide standalone source when recompiling from scratch reproduces the current project. Manual editor changes do not rewrite the source.
 
 ## Run Studio
 
@@ -38,11 +50,11 @@ Choose a workflow based on where the model runs.
 
 | Workflow | How it works |
 | --- | --- |
-| **Agent with local execution** | Give the agent the [modeling skill](skills/3d-modeling/SKILL.md) and access to this checkout. It can produce and revise a JSON job, then run the headless command below. |
+| **Agent with local execution** | Give the agent the [modeling skill](skills/3d-modeling/SKILL.md) and access to this checkout. It can create a PL3F program or JSON job and run the headless command below. |
 | **Isolated MCP session** | Build the editor and [configure the bridge](bridge/README.md). Ask the agent to use `forge_start` to create a scene, inspect and verify revisions, then use `forge_deliver` to write local files. This runs without pairing a visible editor. |
 | **Live control with MCP** | [Configure the local bridge](bridge/README.md) in Codex or another stdio MCP client. Ask it to run `forge_pairing`, then enter the code under **Conectar IA**. The paired client can inspect, capture, edit and verify the active scene. Changes apply immediately. |
 | **Direct GPT proposals** | Set `OPENAI_API_KEY` in the local server environment and run `npm run studio:gpt`. Confirm each submission and review the proposed commands before applying them. [Setup and data flow](assistant/README.md). OpenAI API charges may apply. |
-| **Manual exchange** | Enter a request in Studio, copy the prepared prompt and attach the optional viewport PNG in your chat. Review its JSON response under **Comandos**. |
+| **Manual exchange** | Enter a request in Studio, copy the prepared prompt and attach the optional viewport PNG in your chat. Paste the reply into a PL3F draft and validate it. **Comandos** remains available for JSON batches. |
 
 The [scene protocol](skills/3d-modeling/references/studio-protocol.md) documents stable IDs, units, commands, camera captures and examples. The engine validates a complete batch against the expected scene revision. A rejected edit leaves the current project unchanged. A successful batch is one undo step.
 
@@ -88,6 +100,8 @@ Each delivery creates a fresh `pilas-*` subdirectory containing `scene.pilas.jso
 **Interpret the report in context.** `PASS` covers executed criteria. Inspect `WARNING` and `FAIL` findings. Missing specifications and unsupported checks can yield `NOT_TESTED` and an `INCOMPLETE` result. Surface proximity alone cannot prove a joint is intentional or mechanically sound. Assembly checks do not simulate strength, balance under load or physical stability.
 
 ## Build and contribute
+
+GitHub Pages serves the root of the separate [site branch](https://github.com/josepilas/Pilas-3D-Forge/tree/site). Run `npm run build:site` and publish just the contents of `output/site/` including `.nojekyll` to update it. The editor runs in the browser with local project storage. GPT proposals via the API and live MCP pairing are available in the locally served Studio.
 
 Run `npm test` for automated checks, `npm run build` for type checking and a production build, and `npm run preview` to serve it locally. Run `npm run test:delivery` after building to exercise background delivery in a browser. The `dist/` folder can be served from a static HTTP(S) host. The local MCP bridge and GPT server have separate setup steps. Keep them on the local machine.
 

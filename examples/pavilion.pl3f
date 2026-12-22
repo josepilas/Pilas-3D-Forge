@@ -1,0 +1,229 @@
+pilas 1
+scene "Pavilhão • Lua de Cobre" background #232833
+
+// A small reading pavilion. The entrance faces +Z, with the footing at Y = 0.
+// Lengths are meters unless a suffix is given. The clear span is 4800 mm.
+let bay = 4.8m
+let eave = 690mm
+let roofW = $bay + 2 * $eave
+let roofD = 4.56m
+let rise = 160mm
+let tread = 400mm
+let landing = 3 * $rise
+let deckY = $landing + 40mm
+let finishY = $deckY + 24mm
+let shoeH = 120mm
+let postH = 2.16m
+let capH = 50mm
+let beamY = $deckY + $shoeH + $postH + $capH
+let joistY = $beamY + 200mm
+let soffit = $joistY + 100mm
+let axis = $bay/2 + 120mm
+let front = 1.52m
+assert ($beamY-$finishY) >= 2.2m "Insufficient clear headroom below the lintel"
+
+material stone color #b8b5ab roughness 0.31 metalness 0.06
+material terrazzo color #ddd7c8 texture marble repeat 2 roughness 0.34 metalness 0
+material basalt color #41434a roughness 0.72 metalness 0.03
+material zinc color #2b3543 metalness 0.74 roughness 0.39
+material copper color #dc8757 metalness 0.84 roughness 0.32
+material cedar color #ffd6a2 texture oak repeat 2 roughness 0.51 metalness 0
+material walnut color #b98761 texture oak repeat 3 roughness 0.47 metalness 0
+material glow color #ffe8b0 emissive #ffa43c roughness 0.34
+material linen color #e9dfc7 texture weave repeat 3 roughness 0.89 metalness 0
+material moss color #275953 texture weave repeat 4 roughness 0.88 metalness 0
+
+// A recessed foundation makes the polished slab read as a thin floating edge.
+group footing name "Fundação e acesso" {
+  box plinth size [5.82,360mm,3.82] at [0,180mm,0] bevel 15mm mat basalt
+  box slab size [6,120mm,4.2] at [0,$landing-60mm,0] bevel 12mm mat stone
+  box reveal size [5.8,12mm,14mm] at [0,348mm,1.917] bevel 3mm mat glow
+  repeat step 2 {
+    let high = ($step+1)*$rise
+    let z = 2.1m + (1.5-$step)*$tread
+    box riser_$step size [3.08,$high-40mm,$tread-60mm] at [-0.48,($high-40mm)/2,$z-20mm] bevel 6mm mat basalt
+    box tread_$step size [3.18,40mm,$tread] at [-0.48,$high-20mm,$z] bevel 6mm mat stone
+    box nosing_$step size [3.04,12mm,12mm] at [-0.48,$high-46mm,$z+161mm] bevel 2mm mat glow
+  }
+}
+
+group terrace name "Tablado de nogueira" {
+  box deck size [5.88,40mm,3.92] at [0,$deckY-20mm,0] bevel 6mm mat walnut
+  repeat plank 18 {
+    box plank_$plank size [$bay-40mm,24mm,196mm] at [0,$deckY+12mm,($plank-8.5)*200mm] bevel 2mm mat cedar
+  }
+  repeat edge 2 {
+    box border_$edge size [500mm,24mm,210mm] at [(2*$edge-1)*2.65,$deckY+12mm,0] bevel 3mm mat walnut
+  }
+}
+
+// Each shoe, timber, cap and longitudinal beam is individually replaceable.
+group frame name "Pórticos e travessas" {
+  repeat side 2 {
+    let x = (2*$side-1)*$axis
+    box girder_$side size [240mm,200mm,4.16] at [$x,$beamY+100mm,0] bevel 6mm mat walnut
+    box lintel_$side size [$bay,200mm,180mm] at [0,$beamY+100mm,(2*$side-1)*$front] bevel 5mm mat cedar
+    repeat end 2 {
+      let z = (2*$end-1)*$front
+      let p = 2*$side+$end
+      box shoe_$p size [240mm,$shoeH,240mm] at [$x,$deckY+$shoeH/2,$z] bevel 7mm mat zinc
+      box post_$p size [180mm,$postH,180mm] at [$x,$deckY+$shoeH+$postH/2,$z] bevel 6mm mat cedar
+      box cap_$p size [220mm,$capH,220mm] at [$x,$beamY-$capH/2,$z] bevel 4mm mat copper
+      box trim_$p size [242mm,14mm,242mm] at [$x,$deckY+$shoeH-15mm,$z] bevel 3mm mat copper
+      repeat bolt 2 {
+        cylinder peg_$p-$bolt radius 14mm radiusTop 14mm height 10mm segments 24 rotate [90,0,0] at [$x,$beamY-130mm-$bolt*64mm,$z+95mm] mat copper
+      }
+    }
+  }
+  repeat joist 13 {
+    box joist_$joist size [$roofW-120mm,100mm,74mm] at [0,$joistY+50mm,($joist-6)*330mm] bevel 4mm mat cedar
+  }
+}
+
+// Slats on the back and west elevations leave the front and east open.
+group screens name "Brises de cedro" {
+  let backH = $beamY-$finishY
+  repeat slat 26 {
+    box fin_$slat size [90mm,$backH,125mm] at [($slat-12.5)*180mm,$finishY+$backH/2,-$front] bevel 4mm mat cedar
+  }
+  let westH = $beamY-$deckY
+  repeat batten 12 {
+    box batten_$batten size [150mm,$westH,92mm] at [-$axis,$deckY+$westH/2,($batten-5.5)*222mm] bevel 5mm mat walnut
+  }
+}
+
+// A three-layer fascia wraps a graphite standing-seam roof.
+group canopy name "Cobertura e luz perimetral" {
+  box fascia size [$roofW,36mm,$roofD] at [0,$soffit+18mm,0] bevel 7mm mat copper
+  box cove size [$roofW-42mm,18mm,$roofD-42mm] at [0,$soffit+45mm,0] bevel 4mm mat glow
+  box roof size [$roofW,112mm,$roofD] at [0,$soffit+110mm,0] bevel 10mm mat zinc
+  repeat seam 15 {
+    box seam_$seam size [18mm,22mm,$roofD-36mm] at [($seam-7)*420mm,$soffit+177mm,0] bevel 4mm mat zinc
+  }
+  repeat rail 2 {
+    box light_$rail size [4.4,22mm,32mm] at [0,$beamY-11mm,(2*$rail-1)*$front] bevel 5mm mat glow
+  }
+}
+
+// Circular backlit panel mounted against the slats. Front surface faces +Z.
+group moon name "Painel lunar" at [-0.55,1.91,-1.4575] {
+  cylinder mirror radius 550mm radiusTop 550mm height 42mm at [0,0,21mm] rotate [90,0,0] segments 96 mat copper
+  cylinder paper radius 515mm radiusTop 515mm height 8mm at [0,0,46mm] rotate [90,0,0] segments 96 mat linen emissive #ffb653
+  torus ring radius 530mm tube 15mm segments 96 at [0,0,48mm] mat copper
+}
+
+// The low seat and table are separate groups so their layout can be revised.
+group lounge name "Banco e almofadas" at [-0.54,$finishY,-0.855] {
+  repeat leg 2 {
+    box support_$leg size [120mm,224mm,680mm] at [(2*$leg-1)*1.16,112mm,0] bevel 12mm mat zinc
+  }
+  box bench size [3.1,85mm,810mm] at [0,266.5mm,0] bevel 16mm mat walnut
+  box back size [3.04,480mm,72mm] at [0,549mm,-349mm] bevel 10mm mat cedar
+  repeat cushion 3 {
+    box seat_$cushion size [976mm,154mm,650mm] at [($cushion-1)*990mm,386mm,25mm] bevel 56mm mat moss
+    box pillow_$cushion size [960mm,346mm,146mm] at [($cushion-1)*990mm,636mm,-240mm] bevel 58mm mat linen
+  }
+  box accent size [380mm,340mm,160mm] at [-1.21,633mm,-68mm] rotate [-9,15,0] bevel 68mm mat linen color #cd6b38
+}
+
+group table name "Mesa de travertino" at [-0.54,$finishY,0.305] {
+  cylinder pedestal radius 236mm radiusTop 153mm height 280mm at [0,140mm,0] segments 64 mat zinc
+  cylinder rim radius 448mm radiusTop 448mm height 16mm at [0,288mm,0] segments 64 mat copper
+  cylinder topStone radius 452mm radiusTop 446mm height 54mm at [0,323mm,0] segments 64 mat terrazzo
+  lathe bowl profile [[0,0],[.07,0],[.084,.009],[.138,.066],[.132,.069],[.076,.019],[0,.019]] at [0,350mm,0] segments 64 mat copper
+}
+
+// Ivory pendant lights with spun-copper necks hang from one exposed joist.
+group lanterns name "Pendentes" {
+  repeat lamp 2 {
+    let xLamp = 1.38m+$lamp*420mm
+    let cord = 490mm + $lamp*260mm
+    cylinder cable_$lamp radius 5mm radiusTop 5mm height $cord at [$xLamp,$joistY-$cord/2,-660mm] segments 16 mat zinc
+    cylinder socket_$lamp radius 48mm radiusTop 48mm height 84mm at [$xLamp,$joistY-$cord-42mm,-660mm] segments 36 mat copper
+    sphere globe_$lamp radius 158mm segments 40 at [$xLamp,$joistY-$cord-237mm,-660mm] mat linen emissive #ffbd69
+  }
+}
+
+// The planter and leaf fans are procedurally generated from two radii.
+group planter name "Jardineira de cerâmica" at [1.86,$finishY,0.45] {
+  lathe vase profile [[0,0],[.167,0],[.204,.028],[.248,.245],[.238,.374],[.211,.432],[.195,.432],[.206,.376],[.206,.34],[0,.34]] segments 56 color #c67b51 roughness 0.67
+  cylinder mulch radius 204mm radiusTop 204mm height 18mm at [0,349mm,0] segments 48 color #34251d roughness 0.95
+  repeat leaf 19 {
+    let a = 137.5deg*$leaf
+    let reach = 95mm+($leaf%5)*42mm
+    let tall = 380mm+($leaf%4)*125mm
+    let length = sqrt($reach^2+$tall^2)
+    group blade_$leaf at [0,354mm,0] rotate [0,$a,0] {
+      sphere leaf_$leaf radius 1 segments 16 scale [48mm,$length/2,14mm] at [0,$tall/2,$reach/2] rotate [atan2($reach,$tall),0,0] color #497759 roughness 0.72
+    }
+  }
+}
+
+directional sun at [4.6,6.8,3.8] target [0,0.95,0] color #fff0d9 intensity 2.15
+directional sky at [-4,3,-6] target [0,1,0] color #bbd9ff intensity 2.35
+point interior at [0.12,2.36,0] color #ffb465 intensity 5.8 distance 4.7
+point lamps at [1.59,2.14,-0.48] color #ffb24c intensity 1.8 distance 2
+camera hero at [6.3,4.85,12.2] target [0,1.51,0.17] fov 34
+camera entry at [0,2.1,10.4] target [0,1.66,0] fov 41
+camera detail at [2.55,1.82,3.95] target [-0.38,1.33,-0.7] fov 45
+view hero
+select none
+
+// Design intent for the load path, stairs, screens and roof.
+assembly pavilion tolerance 2mm
+require plinth grounded
+require slab grounded
+require deck grounded
+ground plinth tolerance 1mm
+rests slab plinth gap 1mm
+rests deck slab gap 1mm
+within deck slab faces x+,x-,z+,z-
+repeat stair 2 {
+  require riser_$stair grounded
+  require tread_$stair grounded
+  ground riser_$stair tolerance 1mm
+  rests tread_$stair riser_$stair gap 1mm
+  within riser_$stair tread_$stair faces x+,x-,z+,z-
+}
+repeat floorboard 18 {
+  require plank_$floorboard grounded
+  rests plank_$floorboard deck gap 1mm
+}
+repeat wall 2 {
+  require girder_$wall grounded
+  require lintel_$wall grounded
+  attach lintel_$wall girder_0 gap 1mm
+  attach lintel_$wall girder_1 gap 1mm
+  repeat foot 2 {
+    let n = 2*$wall+$foot
+    require shoe_$n grounded
+    require post_$n grounded
+    require cap_$n grounded
+    rests shoe_$n deck gap 1mm
+    rests post_$n shoe_$n gap 1mm
+    within post_$n shoe_$n faces x+,x-,z+,z-
+    rests cap_$n post_$n gap 1mm
+    rests girder_$wall cap_$n gap 1mm
+  }
+}
+require fascia grounded
+require cove grounded
+require roof grounded
+repeat rib 13 {
+  require joist_$rib grounded
+  rests joist_$rib girder_0 gap 1mm
+  rests joist_$rib girder_1 gap 1mm
+  rests fascia joist_$rib gap 1mm
+}
+rests cove fascia gap 1mm
+rests roof cove gap 1mm
+repeat rear 26 {
+  require fin_$rear grounded
+  rests fin_$rear plank_1 gap 1mm
+  rests lintel_0 fin_$rear gap 1mm
+}
+repeat west 12 {
+  require batten_$west grounded
+  rests batten_$west deck gap 1mm
+  rests girder_0 batten_$west gap 1mm
+}
